@@ -70,12 +70,12 @@ class Salle
         return $this;
     }
 
-    public function getEtage(): ?string
+    public function getEtage(): ?int
     {
         return $this->etage;
     }
 
-    public function setEtage(string $etage): static
+    public function setEtage(int $etage): static
     {
         $this->etage = $etage;
 
