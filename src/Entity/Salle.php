@@ -29,10 +29,11 @@ class Salle
     private ?Site $site_id = null;
 
     /**
-     * @var Collection<int, SalleEquipement>
+     * @var Collection<int, Equipement>
      */
-    #[ORM\ManyToMany(targetEntity: SalleEquipement::class, mappedBy: 'salle_id')]
-    private Collection $salleEquipements;
+    #[ORM\ManyToMany(targetEntity: Equipement::class, inversedBy: 'salles')]
+    #[ORM\JoinTable(name: 'salle_equipement')]
+    private Collection $equipements;
 
     /**
      * @var Collection<int, Reservation>
@@ -42,7 +43,7 @@ class Salle
 
     public function __construct()
     {
-        $this->salleEquipements = new ArrayCollection();
+        $this->equipements = new ArrayCollection();
         $this->reservations = new ArrayCollection();
     }
 
@@ -70,12 +71,12 @@ class Salle
         return $this;
     }
 
-    public function getEtage(): ?string
+    public function getEtage(): ?int
     {
         return $this->etage;
     }
 
-    public function setEtage(string $etage): static
+    public function setEtage(int $etage): static
     {
         $this->etage = $etage;
 
@@ -107,28 +108,25 @@ class Salle
     }
 
     /**
-     * @return Collection<int, SalleEquipement>
+     * @return Collection<int, Equipement>
      */
-    public function getSalleEquipements(): Collection
+    public function getEquipements(): Collection
     {
-        return $this->salleEquipements;
+        return $this->equipements;
     }
 
-    public function addSalleEquipement(SalleEquipement $salleEquipement): static
+    public function addEquipement(Equipement $equipement): static
     {
-        if (!$this->salleEquipements->contains($salleEquipement)) {
-            $this->salleEquipements->add($salleEquipement);
-            $salleEquipement->addSalleId($this);
+        if (!$this->equipements->contains($equipement)) {
+            $this->equipements->add($equipement);
         }
 
         return $this;
     }
 
-    public function removeSalleEquipement(SalleEquipement $salleEquipement): static
+    public function removeEquipement(Equipement $equipement): static
     {
-        if ($this->salleEquipements->removeElement($salleEquipement)) {
-            $salleEquipement->removeSalleId($this);
-        }
+        $this->equipements->removeElement($equipement);
 
         return $this;
     }
