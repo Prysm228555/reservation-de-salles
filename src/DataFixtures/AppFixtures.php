@@ -5,7 +5,6 @@ namespace App\DataFixtures;
 use App\Entity\Equipement;
 use App\Entity\Reservation;
 use App\Entity\Salle;
-use App\Entity\SalleEquipement;
 use App\Entity\Salarie;
 use App\Entity\Site;
 use Doctrine\Bundle\FixturesBundle\Fixture;
@@ -71,10 +70,7 @@ class AppFixtures extends Fixture
                 };
 
                 foreach ($equipmentIndexes as $equipmentIndex) {
-                    $salleEquipement = new SalleEquipement();
-                    $salleEquipement->addSalleId($salle);
-                    $salleEquipement->addEquipementId($equipments[$equipmentIndex]);
-                    $manager->persist($salleEquipement);
+                    $salle->addEquipement($equipments[$equipmentIndex]);
                 }
             }
         }

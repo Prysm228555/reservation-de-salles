@@ -19,14 +19,14 @@ class Equipement
     private ?string $nom = null;
 
     /**
-     * @var Collection<int, SalleEquipement>
+     * @var Collection<int, Salle>
      */
-    #[ORM\ManyToMany(targetEntity: SalleEquipement::class, mappedBy: 'equipement_id')]
-    private Collection $salleEquipements;
+    #[ORM\ManyToMany(targetEntity: Salle::class, mappedBy: 'equipements')]
+    private Collection $salles;
 
     public function __construct()
     {
-        $this->salleEquipements = new ArrayCollection();
+        $this->salles = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -54,28 +54,23 @@ class Equipement
     }
 
     /**
-     * @return Collection<int, SalleEquipement>
+     * @return Collection<int, Salle>
      */
-    public function getSalleEquipements(): Collection
+    public function getSalles(): Collection
     {
-        return $this->salleEquipements;
+        return $this->salles;
     }
 
-    public function addSalleEquipement(SalleEquipement $salleEquipement): static
+    public function addSalle(Salle $salle): static
     {
-        if (!$this->salleEquipements->contains($salleEquipement)) {
-            $this->salleEquipements->add($salleEquipement);
-            $salleEquipement->addEquipementId($this);
-        }
+        $salle->addEquipement($this);
 
         return $this;
     }
 
-    public function removeSalleEquipement(SalleEquipement $salleEquipement): static
+    public function removeSalle(Salle $salle): static
     {
-        if ($this->salleEquipements->removeElement($salleEquipement)) {
-            $salleEquipement->removeEquipementId($this);
-        }
+        $salle->removeEquipement($this);
 
         return $this;
     }
