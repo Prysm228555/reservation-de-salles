@@ -1,9 +1,40 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Accueil{% endblock %}
+{% block title %}Accueil | Réserva{% endblock %}
+
+{% block page_header %}
+    <section class="welcome-banner">
+        <div>
+            <p class="eyebrow">VOTRE ESPACE DE TRAVAIL</p>
+            <h1>Bonjour, {{ app.user.prenom }}</h1>
+            <p>Bienvenue sur votre espace de réservation de salles. Retrouvez vos informations de compte et les services associés à votre profil.</p>
+        </div>
+        <div class="welcome-illustration" aria-hidden="true">
+            <svg viewBox="0 0 72 72" fill="none">
+                <path d="M11 59V25l25-14 25 14v34H11Z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+                <path d="M27 59V39h18v20M22 29h.1M36 29h.1M50 29h.1" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M32 47h8" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+        </div>
+    </section>
+{% endblock %}
 
 {% block body %}
-    <main>
-        <h1>Bienvenue, {{ app.user.prenom }} {{ app.user.nom }}</h1>
-    </main>
+    <section class="profile-card" aria-label="Informations du compte">
+        <span class="avatar" aria-hidden="true">{{ app.user.prenom|first|upper }}{{ app.user.nom|first|upper }}</span>
+        <div class="profile-details">
+            <small>COMPTE CONNECTÉ</small>
+            <h2>{{ app.user.prenom }} {{ app.user.nom }}</h2>
+            <p>{{ app.user.email }}</p>
+        </div>
+        <span class="role-pill">
+            {% if is_granted('ROLE_ADMIN') %}
+                Administrateur
+            {% elseif is_granted('ROLE_GESTIONNAIRE') %}
+                Gestionnaire
+            {% else %}
+                Salarié
+            {% endif %}
+        </span>
+    </section>
 {% endblock %}
