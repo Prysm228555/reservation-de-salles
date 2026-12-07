@@ -1,0 +1,95 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Historique des réservations | Réserva{% endblock %}
+
+{% block page_header %}
+    <header class="page-title-row">
+        <div class="page-heading">
+            <p class="eyebrow">ESPACE PERSONNEL</p>
+            <h1>Historique des réservations</h1>
+            <p>Consultez les réservations passées et les actions enregistrées.</p>
+        </div>
+        <a class="button button-outline" href="{{ path('app_reservation_index') }}">Retour aux réservations</a>
+    </header>
+{% endblock %}
+
+{% block body %}
+    <section class="data-card">
+        <div class="data-card-heading">
+            <div>
+                <h2>Réservations passées</h2>
+                <p>{{ pastReservations|length }} réservation{{ pastReservations|length > 1 ? 's' : '' }}</p>
+            </div>
+        </div>
+        <div class="table-scroll">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Date</th><th>Créneau</th><th>Salle</th><th>Statut</th>
+                        {% if is_granted('ROLE_GESTIONNAIRE') %}<th>Salarié</th>{% endif %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for reservation in pastReservations %}
+                        <tr>
+                            <td>{{ reservation.dateReservation|date('d/m/Y') }}</td>
+                            <td>{{ reservation.creneau }}</td>
+                            <td>{{ reservation.salleId ? reservation.salleId.nom : '—' }}</td>
+                            <td>{{ reservation.statut }}</td>
+                            {% if is_granted('ROLE_GESTIONNAIRE') %}
+                                <td>{{ reservation.salarieId ? reservation.salarieId.prenom ~ ' ' ~ reservation.salarieId.nom : '—' }}</td>
+                            {% endif %}
+                        </tr>
+                    {% else %}
+                        <tr><td class="empty-cell" colspan="{{ is_granted('ROLE_GESTIONNAIRE') ? 5 : 4 }}">Aucune réservation passée.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="data-card history-card">
+        <div class="data-card-heading">
+            <div>
+                <h2>Journal des actions</h2>
+                <p>{{ historyEntries|length }} événement{{ historyEntries|length > 1 ? 's' : '' }}</p>
+            </div>
+        </div>
+        <div class="table-scroll">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Date de l’action</th><th>Action</th><th>Réservation</th><th>État</th>
+                        {% if is_granted('ROLE_GESTIONNAIRE') %}<th>Salarié</th>{% endif %}
+                        <th>Effectuée par</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for entry in historyEntries %}
+                        <tr>
+                            <td>{{ entry.occurredAt|date('d/m/Y H:i') }}</td>
+                            <td>
+                                {% if entry.action == 'created' %}Création
+                                {% elseif entry.action == 'updated' %}Modification
+                                {% else %}Suppression{% endif %}
+                            </td>
+                            <td>#{{ entry.reservationId }}</td>
+                            <td>
+                                {{ entry.afterData.date|default('—') }} · {{ entry.afterData.slot|default('—') }}
+                                · {{ entry.afterData.room|default('—') }} · {{ entry.afterData.status|default('—') }}
+                                {% if entry.beforeData %}
+                                    <br><small>Avant : {{ entry.beforeData.date|default('—') }} · {{ entry.beforeData.slot|default('—') }}
+                                        · {{ entry.beforeData.room|default('—') }} · {{ entry.beforeData.status|default('—') }}</small>
+                                {% endif %}
+                            </td>
+                            {% if is_granted('ROLE_GESTIONNAIRE') %}<td>{{ entry.ownerName }}</td>{% endif %}
+                            <td>{{ entry.actorName }}</td>
+                        </tr>
+                    {% else %}
+                        <tr><td class="empty-cell" colspan="{{ is_granted('ROLE_GESTIONNAIRE') ? 6 : 5 }}">Aucune action enregistrée.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+{% endblock %}

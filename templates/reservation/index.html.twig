@@ -9,7 +9,10 @@
             <h1>{{ is_granted('ROLE_GESTIONNAIRE') ? 'Toutes les réservations' : 'Mes réservations' }}</h1>
             <p>Consultez et gérez les réservations de salles.</p>
         </div>
-        <a class="button button-primary" href="{{ path('app_reservation_new') }}">Nouvelle réservation</a>
+        <div class="page-actions">
+            <a class="button button-outline" href="{{ path('app_reservation_history') }}">Historique</a>
+            <a class="button button-primary" href="{{ path('app_reservation_new') }}">Nouvelle réservation</a>
+        </div>
     </header>
 {% endblock %}
 
@@ -34,6 +37,7 @@
                 <option value="">Tous les statuts</option>
                 <option value="Confirmée" {% if filters.status == 'Confirmée' %}selected{% endif %}>Confirmée</option>
                 <option value="Annulée" {% if filters.status == 'Annulée' %}selected{% endif %}>Annulée</option>
+                <option value="Terminée" {% if filters.status == 'Terminée' %}selected{% endif %}>Terminée</option>
             </select>
         </div>
         <div class="filter-field">

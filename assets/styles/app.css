@@ -728,6 +728,10 @@ input:focus-visible {
     margin: 0;
 }
 
+.history-card {
+    margin-top: 20px;
+}
+
 .table-scroll {
     overflow-x: auto;
 }

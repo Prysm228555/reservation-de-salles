@@ -3,6 +3,7 @@
 namespace App\Repository;
 
 use App\Entity\Reservation;
+use App\Entity\Salarie;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -14,6 +15,47 @@ class ReservationRepository extends ServiceEntityRepository
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, Reservation::class);
+    }
+
+    public function hasConflictingReservation(Reservation $reservation): bool
+    {
+        $queryBuilder = $this->createQueryBuilder('reservation')
+            ->select('COUNT(reservation.id)')
+            ->andWhere('reservation.salle_id = :room')
+            ->andWhere('reservation.date_reservation = :date')
+            ->andWhere('reservation.creneau = :slot')
+            ->andWhere('reservation.statut IN (:statuses)')
+            ->setParameter('room', $reservation->getSalleId())
+            ->setParameter('date', $reservation->getDateReservation(), \Doctrine\DBAL\Types\Types::DATE_MUTABLE)
+            ->setParameter('slot', $reservation->getCreneau())
+            ->setParameter('statuses', ['Confirmée', 'Terminée']);
+
+        if ($reservation->getId() !== null) {
+            $queryBuilder->andWhere('reservation.id != :id')
+                ->setParameter('id', $reservation->getId());
+        }
+
+        return (int) $queryBuilder->getQuery()->getSingleScalarResult() > 0;
+    }
+
+    /**
+     * @return Reservation[]
+     */
+    public function findPast(?Salarie $owner): array
+    {
+        $queryBuilder = $this->createQueryBuilder('reservation')
+            ->andWhere('(reservation.date_reservation < :today OR reservation.statut IN (:statuses))')
+            ->setParameter('today', new \DateTime('today'), \Doctrine\DBAL\Types\Types::DATE_MUTABLE)
+            ->setParameter('statuses', ['Terminée'])
+            ->orderBy('reservation.date_reservation', 'DESC')
+            ->addOrderBy('reservation.creneau', 'ASC');
+
+        if ($owner !== null) {
+            $queryBuilder->andWhere('reservation.salarie_id = :owner')
+                ->setParameter('owner', $owner);
+        }
+
+        return $queryBuilder->getQuery()->getResult();
     }
 
     /** @return Reservation[] */

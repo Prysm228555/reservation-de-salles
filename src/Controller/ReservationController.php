@@ -5,11 +5,15 @@ namespace App\Controller;
 use App\Entity\Reservation;
 use App\Entity\Salarie;
 use App\Form\ReservationType;
-use App\Security\ReservationVoter;
 use App\Repository\ReservationRepository;
+use App\Repository\ReservationHistoryRepository;
+use App\Repository\ReservationSettingsRepository;
 use App\Repository\SalleRepository;
-use Doctrine\ORM\EntityManagerInterface;
+use App\Security\ReservationVoter;
+use App\Service\ReservationService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\Form\FormError;
+use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -44,9 +48,26 @@ final class ReservationController extends AbstractController
         ]);
     }
 
+    #[Route('/historique', name: 'app_reservation_history', methods: ['GET'])]
+    public function history(
+        ReservationRepository $reservationRepository,
+        ReservationHistoryRepository $historyRepository,
+    ): Response {
+        $user = $this->currentSalarie();
+        $isManager = $this->isGranted('ROLE_GESTIONNAIRE');
+
+        return $this->render('reservation/history.html.twig', [
+            'pastReservations' => $reservationRepository->findPast($isManager ? null : $user),
+            'historyEntries' => $historyRepository->findForUser($isManager ? null : $user->getId()),
+        ]);
+    }
+
     #[Route('/new', name: 'app_reservation_new', methods: ['GET', 'POST'])]
-    public function new(Request $request, EntityManagerInterface $entityManager): Response
-    {
+    public function new(
+        Request $request,
+        ReservationSettingsRepository $settingsRepository,
+        ReservationService $reservationService,
+    ): Response {
         $user = $this->currentSalarie();
         $canManage = $this->isGranted('ROLE_GESTIONNAIRE');
         $reservation = (new Reservation())
@@ -62,11 +83,14 @@ final class ReservationController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid()) {
             $this->denyAccessUnlessGranted(ReservationVoter::CREATE, $reservation);
-            $entityManager->persist($reservation);
-            $entityManager->flush();
-            $this->addFlash('success', 'La réservation a été créée.');
+            $errors = $reservationService->create($reservation, $user, $settingsRepository->getSettings()->getAllowedDays());
+            if ($errors === []) {
+                $this->addFlash('success', 'La réservation a été créée.');
 
-            return $this->redirectToRoute('app_reservation_index', [], Response::HTTP_SEE_OTHER);
+                return $this->redirectToRoute('app_reservation_index', [], Response::HTTP_SEE_OTHER);
+            }
+
+            $this->addReservationErrors($form, $errors);
         }
 
         return $this->render('shared/form.html.twig', [
@@ -102,9 +126,14 @@ final class ReservationController extends AbstractController
     }
 
     #[Route('/{id}/edit', name: 'app_reservation_edit', methods: ['GET', 'POST'])]
-    public function edit(Request $request, Reservation $reservation, EntityManagerInterface $entityManager): Response
-    {
+    public function edit(
+        Request $request,
+        Reservation $reservation,
+        ReservationSettingsRepository $settingsRepository,
+        ReservationService $reservationService,
+    ): Response {
         $this->denyAccessUnlessGranted(ReservationVoter::EDIT, $reservation);
+        $beforeData = $reservationService->snapshot($reservation);
         $form = $this->createForm(ReservationType::class, $reservation, [
             'can_manage' => $this->isGranted('ROLE_GESTIONNAIRE'),
         ]);
@@ -112,10 +141,19 @@ final class ReservationController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid()) {
             $this->denyAccessUnlessGranted(ReservationVoter::EDIT, $reservation);
-            $entityManager->flush();
-            $this->addFlash('success', 'La réservation a été modifiée.');
+            $errors = $reservationService->update(
+                $reservation,
+                $this->currentSalarie(),
+                $settingsRepository->getSettings()->getAllowedDays(),
+                $beforeData,
+            );
+            if ($errors === []) {
+                $this->addFlash('success', 'La réservation a été modifiée.');
 
-            return $this->redirectToRoute('app_reservation_index', [], Response::HTTP_SEE_OTHER);
+                return $this->redirectToRoute('app_reservation_index', [], Response::HTTP_SEE_OTHER);
+            }
+
+            $this->addReservationErrors($form, $errors);
         }
 
         return $this->render('shared/form.html.twig', [
@@ -127,13 +165,15 @@ final class ReservationController extends AbstractController
     }
 
     #[Route('/{id}', name: 'app_reservation_delete', methods: ['POST'])]
-    public function delete(Request $request, Reservation $reservation, EntityManagerInterface $entityManager): Response
-    {
+    public function delete(
+        Request $request,
+        Reservation $reservation,
+        ReservationService $reservationService,
+    ): Response {
         $this->denyAccessUnlessGranted(ReservationVoter::DELETE, $reservation);
 
         if ($this->isCsrfTokenValid('delete'.$reservation->getId(), $request->getPayload()->getString('_token'))) {
-            $entityManager->remove($reservation);
-            $entityManager->flush();
+            $reservationService->delete($reservation, $this->currentSalarie());
             $this->addFlash('success', 'La réservation a été supprimée.');
         }
 
@@ -148,5 +188,16 @@ final class ReservationController extends AbstractController
         }
 
         return $user;
+    }
+
+    /**
+     * @param string[] $errors
+     */
+    private function addReservationErrors(FormInterface $form, array $errors): void
+    {
+        foreach ($errors as $error) {
+            $field = str_starts_with($error, 'Le créneau') ? 'creneau' : 'date_reservation';
+            $form->get($field)->addError(new FormError($error));
+        }
     }
 }
