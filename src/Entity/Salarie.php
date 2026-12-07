@@ -6,9 +6,11 @@ use App\Repository\SalarieRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
+use Symfony\Component\Security\Core\User\UserInterface;
 
 #[ORM\Entity(repositoryClass: SalarieRepository::class)]
-class Salarie
+class Salarie implements UserInterface, PasswordAuthenticatedUserInterface
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -87,6 +89,16 @@ class Salarie
     public function getEmail(): ?string
     {
         return $this->email;
+    }
+
+    public function getUserIdentifier(): string
+    {
+        return $this->email ?? throw new \LogicException('A salaried user must have an email address.');
+    }
+
+    public function getRoles(): array
+    {
+        return $this->role === null ? [] : [$this->role];
     }
 
     public function setEmail(string $email): static
