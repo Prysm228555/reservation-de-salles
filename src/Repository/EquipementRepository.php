@@ -16,6 +16,21 @@ class EquipementRepository extends ServiceEntityRepository
         parent::__construct($registry, Equipement::class);
     }
 
+    /** @return Equipement[] */
+    public function search(?string $search = null): array
+    {
+        $qb = $this->createQueryBuilder('equipement')
+            ->orderBy('equipement.nom', 'ASC');
+
+        $search = trim((string) $search);
+        if ($search !== '') {
+            $qb->andWhere('LOWER(equipement.nom) LIKE LOWER(:search)')
+                ->setParameter('search', '%'.$search.'%');
+        }
+
+        return $qb->getQuery()->getResult();
+    }
+
 //    /**
 //     * @return Equipement[] Returns an array of Equipement objects
 //     */

@@ -14,6 +14,38 @@
 {% endblock %}
 
 {% block body %}
+    <form class="filter-bar" method="get">
+        <div class="filter-field filter-field--wide">
+            <label for="reservation-search">Rechercher</label>
+            <input id="reservation-search" type="search" name="q" value="{{ filters.search }}" placeholder="Salle ou salarié">
+        </div>
+        <div class="filter-field">
+            <label for="reservation-room">Salle</label>
+            <select id="reservation-room" name="room">
+                <option value="">Toutes les salles</option>
+                {% for salle in salles %}
+                    <option value="{{ salle.id }}" {% if filters.room == salle.id %}selected{% endif %}>{{ salle.nom }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="filter-field">
+            <label for="reservation-status">Statut</label>
+            <select id="reservation-status" name="status">
+                <option value="">Tous les statuts</option>
+                <option value="Confirmée" {% if filters.status == 'Confirmée' %}selected{% endif %}>Confirmée</option>
+                <option value="Annulée" {% if filters.status == 'Annulée' %}selected{% endif %}>Annulée</option>
+            </select>
+        </div>
+        <div class="filter-field">
+            <label for="reservation-date">Date</label>
+            <input id="reservation-date" type="date" name="date" value="{{ filters.date }}">
+        </div>
+        <button class="button button-primary button-small" type="submit">Filtrer</button>
+        {% if filters.search or filters.room or filters.status or filters.date %}
+            <a class="button button-outline button-small" href="{{ path('app_reservation_index') }}">Réinitialiser</a>
+        {% endif %}
+    </form>
+
     <section class="data-card">
         <div class="data-card-heading">
             <div>

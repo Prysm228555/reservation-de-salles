@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Entity\Salarie;
 use App\Form\SalarieType;
 use App\Repository\SalarieRepository;
+use App\Repository\SiteRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormInterface;
@@ -19,10 +20,25 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 final class SalarieAdminController extends AbstractController
 {
     #[Route('', name: 'app_salarie_admin_index', methods: ['GET'])]
-    public function index(SalarieRepository $salarieRepository): Response
-    {
+    public function index(
+        Request $request,
+        SalarieRepository $salarieRepository,
+        SiteRepository $siteRepository,
+    ): Response {
+        $search = trim($request->query->getString('q'));
+        $role = $request->query->getString('role') ?: null;
+        $siteId = $request->query->getInt('site') ?: null;
+        $status = $request->query->getString('status') ?: null;
+
         return $this->render('salarie_admin/index.html.twig', [
-            'salaries' => $salarieRepository->findBy([], ['nom' => 'ASC', 'prenom' => 'ASC']),
+            'salaries' => $salarieRepository->search($search, $role, $siteId, $status),
+            'sites' => $siteRepository->findBy([], ['nom' => 'ASC']),
+            'filters' => [
+                'search' => $search,
+                'role' => $role,
+                'site' => $siteId,
+                'status' => $status,
+            ],
         ]);
     }
 

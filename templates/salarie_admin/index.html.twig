@@ -14,6 +14,43 @@
 {% endblock %}
 
 {% block body %}
+    <form class="filter-bar" method="get">
+        <div class="filter-field filter-field--wide">
+            <label for="employee-search">Rechercher</label>
+            <input id="employee-search" type="search" name="q" value="{{ filters.search }}" placeholder="Nom, prénom ou e-mail">
+        </div>
+        <div class="filter-field">
+            <label for="employee-role">Rôle</label>
+            <select id="employee-role" name="role">
+                <option value="">Tous les rôles</option>
+                <option value="ROLE_SALARIE" {% if filters.role == 'ROLE_SALARIE' %}selected{% endif %}>Salarié</option>
+                <option value="ROLE_GESTIONNAIRE" {% if filters.role == 'ROLE_GESTIONNAIRE' %}selected{% endif %}>Gestionnaire</option>
+                <option value="ROLE_ADMIN" {% if filters.role == 'ROLE_ADMIN' %}selected{% endif %}>Administrateur</option>
+            </select>
+        </div>
+        <div class="filter-field">
+            <label for="employee-site">Site</label>
+            <select id="employee-site" name="site">
+                <option value="">Tous les sites</option>
+                {% for site in sites %}
+                    <option value="{{ site.id }}" {% if filters.site == site.id %}selected{% endif %}>{{ site.nom }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="filter-field">
+            <label for="employee-status">Compte</label>
+            <select id="employee-status" name="status">
+                <option value="">Tous les statuts</option>
+                <option value="active" {% if filters.status == 'active' %}selected{% endif %}>Actif</option>
+                <option value="inactive" {% if filters.status == 'inactive' %}selected{% endif %}>Inactif</option>
+            </select>
+        </div>
+        <button class="button button-primary button-small" type="submit">Filtrer</button>
+        {% if filters.search or filters.role or filters.site or filters.status %}
+            <a class="button button-outline button-small" href="{{ path('app_salarie_admin_index') }}">Réinitialiser</a>
+        {% endif %}
+    </form>
+
     <section class="data-card">
         <div class="table-scroll">
             <table class="data-table">

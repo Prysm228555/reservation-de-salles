@@ -16,6 +16,46 @@ class ReservationRepository extends ServiceEntityRepository
         parent::__construct($registry, Reservation::class);
     }
 
+    /** @return Reservation[] */
+    public function search(?\App\Entity\Salarie $owner = null, ?string $search = null, ?string $status = null, ?string $date = null, ?int $roomId = null): array
+    {
+        $qb = $this->createQueryBuilder('reservation')
+            ->leftJoin('reservation.salle_id', 'salle')
+            ->leftJoin('reservation.salarie_id', 'salarie')
+            ->orderBy('reservation.date_reservation', 'DESC')
+            ->addOrderBy('reservation.creneau', 'ASC');
+
+        if ($owner !== null) {
+            $qb->andWhere('reservation.salarie_id = :owner')->setParameter('owner', $owner);
+        }
+        $search = trim((string) $search);
+        if ($search !== '') {
+            $qb->andWhere(
+                'LOWER(salle.nom) LIKE LOWER(:search)
+                 OR LOWER(salarie.nom) LIKE LOWER(:search)
+                 OR LOWER(salarie.prenom) LIKE LOWER(:search)'
+            )->setParameter('search', '%'.$search.'%');
+        }
+        if ($status !== null && $status !== '') {
+            $qb->andWhere('LOWER(reservation.statut) = LOWER(:status)')
+                ->setParameter('status', $status);
+        }
+        if ($date !== null && $date !== '') {
+            try {
+                $parsedDate = new \DateTimeImmutable($date);
+                $qb->andWhere('reservation.date_reservation = :date')
+                    ->setParameter('date', $parsedDate, \Doctrine\DBAL\Types\Types::DATE_MUTABLE);
+            } catch (\Exception) {
+                // Ignore malformed date filters.
+            }
+        }
+        if ($roomId !== null) {
+            $qb->andWhere('salle.id = :roomId')->setParameter('roomId', $roomId);
+        }
+
+        return $qb->getQuery()->getResult();
+    }
+
 //    /**
 //     * @return Reservation[] Returns an array of Reservation objects
 //     */

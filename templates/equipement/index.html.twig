@@ -16,6 +16,17 @@
 {% endblock %}
 
 {% block body %}
+    <form class="filter-bar" method="get">
+        <div class="filter-field filter-field--wide">
+            <label for="equipment-search">Rechercher un équipement</label>
+            <input id="equipment-search" type="search" name="q" value="{{ search }}" placeholder="Nom de l’équipement">
+        </div>
+        <button class="button button-primary button-small" type="submit">Filtrer</button>
+        {% if search %}
+            <a class="button button-outline button-small" href="{{ path('app_equipement_index') }}">Réinitialiser</a>
+        {% endif %}
+    </form>
+
     <section class="resource-grid">
         {% for equipement in equipements %}
             <article class="resource-card resource-card--compact">

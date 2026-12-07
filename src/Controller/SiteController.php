@@ -17,10 +17,13 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 final class SiteController extends AbstractController
 {
     #[Route('', name: 'app_site_index', methods: ['GET'])]
-    public function index(SiteRepository $siteRepository): Response
+    public function index(Request $request, SiteRepository $siteRepository): Response
     {
+        $search = trim($request->query->getString('q'));
+
         return $this->render('site/index.html.twig', [
-            'sites' => $siteRepository->findBy([], ['nom' => 'ASC']),
+            'sites' => $siteRepository->search($search),
+            'search' => $search,
         ]);
     }
 

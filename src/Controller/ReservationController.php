@@ -7,6 +7,7 @@ use App\Entity\Salarie;
 use App\Form\ReservationType;
 use App\Security\ReservationVoter;
 use App\Repository\ReservationRepository;
+use App\Repository\SalleRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -19,13 +20,27 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 final class ReservationController extends AbstractController
 {
     #[Route('', name: 'app_reservation_index', methods: ['GET'])]
-    public function index(ReservationRepository $reservationRepository): Response
-    {
+    public function index(
+        Request $request,
+        ReservationRepository $reservationRepository,
+        SalleRepository $salleRepository,
+    ): Response {
         $user = $this->currentSalarie();
-        $criteria = $this->isGranted('ROLE_GESTIONNAIRE') ? [] : ['salarie_id' => $user];
+        $owner = $this->isGranted('ROLE_GESTIONNAIRE') ? null : $user;
+        $search = trim($request->query->getString('q'));
+        $status = $request->query->getString('status') ?: null;
+        $date = $request->query->getString('date') ?: null;
+        $roomId = $request->query->getInt('room') ?: null;
 
         return $this->render('reservation/index.html.twig', [
-            'reservations' => $reservationRepository->findBy($criteria, ['date_reservation' => 'DESC']),
+            'reservations' => $reservationRepository->search($owner, $search, $status, $date, $roomId),
+            'salles' => $salleRepository->findBy([], ['nom' => 'ASC']),
+            'filters' => [
+                'search' => $search,
+                'status' => $status,
+                'date' => $date,
+                'room' => $roomId,
+            ],
         ]);
     }
 

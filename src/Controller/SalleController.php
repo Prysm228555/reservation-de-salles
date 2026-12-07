@@ -5,6 +5,8 @@ namespace App\Controller;
 use App\Entity\Salle;
 use App\Form\SalleType;
 use App\Repository\SalleRepository;
+use App\Repository\SiteRepository;
+use App\Repository\EquipementRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -17,10 +19,27 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 final class SalleController extends AbstractController
 {
     #[Route('', name: 'app_salle_index', methods: ['GET'])]
-    public function index(SalleRepository $salleRepository): Response
-    {
+    public function index(
+        Request $request,
+        SalleRepository $salleRepository,
+        SiteRepository $siteRepository,
+        EquipementRepository $equipementRepository,
+    ): Response {
+        $search = trim($request->query->getString('q'));
+        $siteId = $request->query->getInt('site') ?: null;
+        $minimumCapacity = $request->query->getInt('capacity') ?: null;
+        $equipmentId = $request->query->getInt('equipment') ?: null;
+
         return $this->render('salle/index.html.twig', [
-            'salles' => $salleRepository->findBy([], ['nom' => 'ASC']),
+            'salles' => $salleRepository->search($search, $siteId, $minimumCapacity, $equipmentId),
+            'sites' => $siteRepository->findBy([], ['nom' => 'ASC']),
+            'equipements' => $equipementRepository->findBy([], ['nom' => 'ASC']),
+            'filters' => [
+                'search' => $search,
+                'site' => $siteId,
+                'capacity' => $minimumCapacity,
+                'equipment' => $equipmentId,
+            ],
         ]);
     }
 
