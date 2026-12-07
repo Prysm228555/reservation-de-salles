@@ -1,0 +1,36 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Gestion | Réserva{% endblock %}
+
+{% block page_header %}
+    <header class="page-heading">
+        <p class="eyebrow">ESPACE GESTIONNAIRE</p>
+        <h1>Gestion des ressources</h1>
+        <p>Consultez l’activité et administrez les ressources de réservation.</p>
+    </header>
+{% endblock %}
+
+{% block body %}
+    <section class="dashboard-grid">
+        <a class="dashboard-card" href="{{ path('app_reservation_index') }}">
+            <span class="dashboard-card-count">{{ reservation_count }}</span>
+            <span class="dashboard-card-title">Réservations</span>
+            <span class="dashboard-card-link">Consulter les réservations <span aria-hidden="true">→</span></span>
+        </a>
+        <a class="dashboard-card" href="{{ path('app_salle_index') }}">
+            <span class="dashboard-card-count">{{ salle_count }}</span>
+            <span class="dashboard-card-title">Salles</span>
+            <span class="dashboard-card-link">Gérer les salles <span aria-hidden="true">→</span></span>
+        </a>
+        <a class="dashboard-card" href="{{ path('app_site_index') }}">
+            <span class="dashboard-card-count">{{ site_count }}</span>
+            <span class="dashboard-card-title">Sites</span>
+            <span class="dashboard-card-link">Gérer les sites <span aria-hidden="true">→</span></span>
+        </a>
+        <a class="dashboard-card" href="{{ path('app_equipement_index') }}">
+            <span class="dashboard-card-count">{{ equipement_count }}</span>
+            <span class="dashboard-card-title">Équipements</span>
+            <span class="dashboard-card-link">Gérer les équipements <span aria-hidden="true">→</span></span>
+        </a>
+    </section>
+{% endblock %}

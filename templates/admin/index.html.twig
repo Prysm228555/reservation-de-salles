@@ -1,0 +1,26 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Administration | Réserva{% endblock %}
+
+{% block page_header %}
+    <header class="page-heading">
+        <p class="eyebrow">ESPACE ADMINISTRATEUR</p>
+        <h1>Administration</h1>
+        <p>Gérez les comptes salariés et leurs autorisations.</p>
+    </header>
+{% endblock %}
+
+{% block body %}
+    <section class="dashboard-grid dashboard-grid--admin">
+        <a class="dashboard-card" href="{{ path('app_salarie_admin_index') }}">
+            <span class="dashboard-card-count">{{ salarie_count }}</span>
+            <span class="dashboard-card-title">Comptes salariés</span>
+            <span class="dashboard-card-link">Gérer les salariés et les rôles <span aria-hidden="true">→</span></span>
+        </a>
+        <a class="dashboard-card" href="{{ path('app_gestionnaire_index') }}">
+            <span class="dashboard-card-count dashboard-card-count--icon" aria-hidden="true">↗</span>
+            <span class="dashboard-card-title">Gestion des ressources</span>
+            <span class="dashboard-card-link">Accéder aux outils de gestion <span aria-hidden="true">→</span></span>
+        </a>
+    </section>
+{% endblock %}

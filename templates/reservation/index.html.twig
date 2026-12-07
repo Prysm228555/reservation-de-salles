@@ -1,0 +1,70 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Réservations | Réserva{% endblock %}
+
+{% block page_header %}
+    <header class="page-title-row">
+        <div class="page-heading">
+            <p class="eyebrow">ESPACE PERSONNEL</p>
+            <h1>{{ is_granted('ROLE_GESTIONNAIRE') ? 'Toutes les réservations' : 'Mes réservations' }}</h1>
+            <p>Consultez et gérez les réservations de salles.</p>
+        </div>
+        <a class="button button-primary" href="{{ path('app_reservation_new') }}">Nouvelle réservation</a>
+    </header>
+{% endblock %}
+
+{% block body %}
+    <section class="data-card">
+        <div class="data-card-heading">
+            <div>
+                <h2>Réservations</h2>
+                <p>{{ reservations|length }} résultat{{ reservations|length > 1 ? 's' : '' }}</p>
+            </div>
+        </div>
+        <div class="table-scroll">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Créneau</th>
+                        <th>Salle</th>
+                        <th>Statut</th>
+                        {% if is_granted('ROLE_GESTIONNAIRE') %}<th>Salarié</th>{% endif %}
+                        <th><span class="visually-hidden">Actions</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for reservation in reservations %}
+                        <tr>
+                            <td>{{ reservation.dateReservation|date('d/m/Y') }}</td>
+                            <td>{{ reservation.creneau }}</td>
+                            <td>{{ reservation.salleId ? reservation.salleId.nom : '—' }}</td>
+                            <td><span class="status-pill">{{ reservation.statut }}</span></td>
+                            {% if is_granted('ROLE_GESTIONNAIRE') %}
+                                <td>{{ reservation.salarieId ? reservation.salarieId.prenom ~ ' ' ~ reservation.salarieId.nom : '—' }}</td>
+                            {% endif %}
+                            <td class="table-actions">
+                                <a class="text-action" href="{{ path('app_reservation_show', {id: reservation.id}) }}">Détails</a>
+                                {% if is_granted('RESERVATION_EDIT', reservation) %}
+                                    <a class="text-action" href="{{ path('app_reservation_edit', {id: reservation.id}) }}">Modifier</a>
+                                {% endif %}
+                                {% if is_granted('RESERVATION_DELETE', reservation) %}
+                                    <form action="{{ path('app_reservation_delete', {id: reservation.id}) }}" method="post">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ reservation.id) }}">
+                                        <button class="text-action text-action--danger" type="submit">Supprimer</button>
+                                    </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td class="empty-cell" colspan="{{ is_granted('ROLE_GESTIONNAIRE') ? 6 : 5 }}">
+                                Aucune réservation pour le moment.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+{% endblock %}

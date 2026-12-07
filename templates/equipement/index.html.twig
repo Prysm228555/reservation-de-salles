@@ -1,0 +1,45 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Équipements | Réserva{% endblock %}
+
+{% block page_header %}
+    <header class="page-title-row">
+        <div class="page-heading">
+            <p class="eyebrow">ESPACES</p>
+            <h1>Les équipements</h1>
+            <p>Consultez les équipements disponibles dans les salles.</p>
+        </div>
+        {% if is_granted('ROLE_GESTIONNAIRE') %}
+            <a class="button button-primary" href="{{ path('app_equipement_new') }}">Ajouter un équipement</a>
+        {% endif %}
+    </header>
+{% endblock %}
+
+{% block body %}
+    <section class="resource-grid">
+        {% for equipement in equipements %}
+            <article class="resource-card resource-card--compact">
+                <span class="resource-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <path d="M4 5h16v11H4zM8 20h8m-4-4v4M7 8h4m-4 3h7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </span>
+                <h2><a href="{{ path('app_equipement_show', {id: equipement.id}) }}">{{ equipement.nom }}</a></h2>
+                <p>Présent dans {{ equipement.salles|length }} salle{{ equipement.salles|length > 1 ? 's' : '' }}</p>
+                <div class="resource-card-actions">
+                    {% if is_granted('ROLE_GESTIONNAIRE') %}
+                        <a class="text-action" href="{{ path('app_equipement_edit', {id: equipement.id}) }}">Modifier</a>
+                        <form action="{{ path('app_equipement_delete', {id: equipement.id}) }}" method="post">
+                            <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ equipement.id) }}">
+                            <button class="text-action text-action--danger" type="submit">Supprimer</button>
+                        </form>
+                    {% else %}
+                        <a class="text-action" href="{{ path('app_equipement_show', {id: equipement.id}) }}">Détails</a>
+                    {% endif %}
+                </div>
+            </article>
+        {% else %}
+            <p class="empty-state">Aucun équipement enregistré.</p>
+        {% endfor %}
+    </section>
+{% endblock %}

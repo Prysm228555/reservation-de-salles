@@ -1,0 +1,48 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Sites | Réserva{% endblock %}
+
+{% block page_header %}
+    <header class="page-title-row">
+        <div class="page-heading">
+            <p class="eyebrow">ESPACES</p>
+            <h1>Les sites</h1>
+            <p>Retrouvez les implantations de votre organisation.</p>
+        </div>
+        {% if is_granted('ROLE_GESTIONNAIRE') %}
+            <a class="button button-primary" href="{{ path('app_site_new') }}">Ajouter un site</a>
+        {% endif %}
+    </header>
+{% endblock %}
+
+{% block body %}
+    <section class="resource-grid">
+        {% for site in sites %}
+            <article class="resource-card">
+                <span class="resource-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <path d="M12 21s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z" stroke="currentColor" stroke-width="1.8"/>
+                        <circle cx="12" cy="9" r="2.3" stroke="currentColor" stroke-width="1.8"/>
+                    </svg>
+                </span>
+                <h2><a href="{{ path('app_site_show', {id: site.id}) }}">{{ site.nom }}</a></h2>
+                <p>{{ site.salles|length }} salle{{ site.salles|length > 1 ? 's' : '' }} · {{ site.salaries|length }} salarié{{ site.salaries|length > 1 ? 's' : '' }}</p>
+                <div class="resource-card-actions">
+                    {% if is_granted('ROLE_GESTIONNAIRE') %}
+                        <a class="text-action" href="{{ path('app_site_edit', {id: site.id}) }}">Modifier</a>
+                        {% if site.salles|length == 0 and site.salaries|length == 0 %}
+                            <form action="{{ path('app_site_delete', {id: site.id}) }}" method="post">
+                                <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ site.id) }}">
+                                <button class="text-action text-action--danger" type="submit">Supprimer</button>
+                            </form>
+                        {% endif %}
+                    {% else %}
+                        <a class="text-action" href="{{ path('app_site_show', {id: site.id}) }}">Détails</a>
+                    {% endif %}
+                </div>
+            </article>
+        {% else %}
+            <p class="empty-state">Aucun site enregistré.</p>
+        {% endfor %}
+    </section>
+{% endblock %}

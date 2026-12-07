@@ -1,0 +1,54 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Administration des salariés | Réserva{% endblock %}
+
+{% block page_header %}
+    <header class="page-title-row">
+        <div class="page-heading">
+            <p class="eyebrow">ADMINISTRATION</p>
+            <h1>Les salariés</h1>
+            <p>Gérez les comptes, les rôles et les accès à l’application.</p>
+        </div>
+        <a class="button button-primary" href="{{ path('app_salarie_admin_new') }}">Ajouter un salarié</a>
+    </header>
+{% endblock %}
+
+{% block body %}
+    <section class="data-card">
+        <div class="table-scroll">
+            <table class="data-table">
+                <thead>
+                    <tr><th>Salarié</th><th>E-mail</th><th>Rôle</th><th>Site</th><th>Compte</th><th><span class="visually-hidden">Actions</span></th></tr>
+                </thead>
+                <tbody>
+                    {% for salarie in salaries %}
+                        <tr>
+                            <td><a class="table-primary-link" href="{{ path('app_salarie_admin_show', {id: salarie.id}) }}">{{ salarie.prenom }} {{ salarie.nom }}</a></td>
+                            <td>{{ salarie.email }}</td>
+                            <td>
+                                <span class="role-pill role-pill--table">
+                                    {% if salarie.role == 'ROLE_ADMIN' %}Administrateur
+                                    {% elseif salarie.role == 'ROLE_GESTIONNAIRE' %}Gestionnaire
+                                    {% else %}Salarié{% endif %}
+                                </span>
+                            </td>
+                            <td>{{ salarie.siteId.nom }}</td>
+                            <td><span class="status-pill{% if not salarie.actif %} status-pill--inactive{% endif %}">{{ salarie.actif ? 'Actif' : 'Inactif' }}</span></td>
+                            <td class="table-actions">
+                                <a class="text-action" href="{{ path('app_salarie_admin_edit', {id: salarie.id}) }}">Modifier</a>
+                                {% if salarie.reservations|length == 0 and app.user.id != salarie.id %}
+                                    <form action="{{ path('app_salarie_admin_delete', {id: salarie.id}) }}" method="post">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ salarie.id) }}">
+                                        <button class="text-action text-action--danger" type="submit">Supprimer</button>
+                                    </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr><td class="empty-cell" colspan="6">Aucun salarié enregistré.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+{% endblock %}

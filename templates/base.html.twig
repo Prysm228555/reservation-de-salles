@@ -78,6 +78,64 @@
                                 </svg>
                                 <span>Accueil</span>
                             </a>
+                            <a class="nav-link{% if app.request.attributes.get('_route') starts with 'app_reservation_' %} is-active{% endif %}"
+                               href="{{ path('app_reservation_index') }}"
+                               {% if app.request.attributes.get('_route') starts with 'app_reservation_' %}aria-current="page"{% endif %}>
+                                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                    <rect x="3" y="5" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.8"/>
+                                    <path d="M16 3v4M8 3v4M3 10h18m4 4h6m-6 3h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                                </svg>
+                                <span>Réservations</span>
+                            </a>
+                            <span class="sidebar-label sidebar-label--spaced">ESPACES</span>
+                            <a class="nav-link{% if app.request.attributes.get('_route') starts with 'app_salle_' %} is-active{% endif %}"
+                               href="{{ path('app_salle_index') }}"
+                               {% if app.request.attributes.get('_route') starts with 'app_salle_' %}aria-current="page"{% endif %}>
+                                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                    <path d="M3 21h18M5 21V5l7-2 7 2v16M9 8h1m4 0h1m-6 4h1m4 0h1m-5 9v-4h4v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                                <span>Salles</span>
+                            </a>
+                            <a class="nav-link{% if app.request.attributes.get('_route') starts with 'app_site_' %} is-active{% endif %}"
+                               href="{{ path('app_site_index') }}"
+                               {% if app.request.attributes.get('_route') starts with 'app_site_' %}aria-current="page"{% endif %}>
+                                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                    <path d="M12 21s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z" stroke="currentColor" stroke-width="1.8"/>
+                                    <circle cx="12" cy="9" r="2.3" stroke="currentColor" stroke-width="1.8"/>
+                                </svg>
+                                <span>Sites</span>
+                            </a>
+                            <a class="nav-link{% if app.request.attributes.get('_route') starts with 'app_equipement_' %} is-active{% endif %}"
+                               href="{{ path('app_equipement_index') }}"
+                               {% if app.request.attributes.get('_route') starts with 'app_equipement_' %}aria-current="page"{% endif %}>
+                                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                    <path d="M4 5h16v11H4zM8 20h8m-4-4v4M7 8h4m-4 3h7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                                <span>Équipements</span>
+                            </a>
+                            {% if is_granted('ROLE_GESTIONNAIRE') %}
+                                <span class="sidebar-label sidebar-label--spaced">GESTION</span>
+                                <a class="nav-link{% if app.request.attributes.get('_route') starts with 'app_gestionnaire_' %} is-active{% endif %}"
+                                   href="{{ path('app_gestionnaire_index') }}"
+                                   {% if app.request.attributes.get('_route') starts with 'app_gestionnaire_' %}aria-current="page"{% endif %}>
+                                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                        <path d="M4 20V10m5 10V4m5 16v-7m5 7V7M2 20h20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                    <span>Gestion</span>
+                                </a>
+                            {% endif %}
+                            {% if is_granted('ROLE_ADMIN') %}
+                                <span class="sidebar-label sidebar-label--spaced">ADMINISTRATION</span>
+                                <a class="nav-link{% if app.request.attributes.get('_route') starts with 'app_admin_' or app.request.attributes.get('_route') starts with 'app_salarie_admin_' %} is-active{% endif %}"
+                                   href="{{ path('app_admin_index') }}"
+                                   {% if app.request.attributes.get('_route') starts with 'app_admin_' or app.request.attributes.get('_route') starts with 'app_salarie_admin_' %}aria-current="page"{% endif %}>
+                                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                        <path d="M12 3 4 6v5c0 5.1 3.4 8.7 8 10 4.6-1.3 8-4.9 8-10V6l-8-3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                                        <path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                    <span>Administration</span>
+                                </a>
+                            {% endif %}
                         </nav>
 
                         <div class="sidebar-note">

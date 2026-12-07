@@ -1,0 +1,25 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ page_title }} | Réserva{% endblock %}
+
+{% block page_header %}
+    <header class="page-heading">
+        <p class="eyebrow">GESTION</p>
+        <h1>{{ page_title }}</h1>
+        <p>{{ page_description }}</p>
+    </header>
+{% endblock %}
+
+{% block body %}
+    <section class="content-card">
+        {{ form_start(form, {attr: {class: 'entity-form'}}) }}
+            <div class="form-fields">
+                {{ form_widget(form) }}
+            </div>
+            <div class="form-actions">
+                <a class="button button-outline" href="{{ path(back_route) }}">Annuler</a>
+                <button class="button button-primary" type="submit">Enregistrer</button>
+            </div>
+        {{ form_end(form) }}
+    </section>
+{% endblock %}

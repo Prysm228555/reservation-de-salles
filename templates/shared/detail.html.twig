@@ -1,0 +1,41 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ page_title }} | Réserva{% endblock %}
+
+{% block page_header %}
+    <header class="page-title-row">
+        <div class="page-heading">
+            <p class="eyebrow">DÉTAIL</p>
+            <h1>{{ page_title }}</h1>
+        </div>
+        <div class="page-actions">
+            <a class="button button-outline" href="{{ path(back_route) }}">Retour</a>
+            {% if edit_route is defined and edit_permission is defined and is_granted(edit_permission, record) %}
+                <a class="button button-primary" href="{{ path(edit_route, {id: record_id}) }}">Modifier</a>
+            {% endif %}
+        </div>
+    </header>
+{% endblock %}
+
+{% block body %}
+    <section class="content-card">
+        <dl class="detail-list">
+            {% for row in rows %}
+                <div class="detail-row">
+                    <dt>{{ row.label }}</dt>
+                    <dd>{{ row.value is not empty ? row.value : '—' }}</dd>
+                </div>
+            {% endfor %}
+        </dl>
+
+        {% if delete_route is defined and delete_route is not empty and delete_permission is defined and is_granted(delete_permission, record) %}
+            <div class="detail-danger-zone">
+                <p>Cette action est définitive.</p>
+                <form action="{{ path(delete_route, {id: record_id}) }}" method="post">
+                    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ record_id) }}">
+                    <button class="button button-danger" type="submit">Supprimer</button>
+                </form>
+            </div>
+        {% endif %}
+    </section>
+{% endblock %}
