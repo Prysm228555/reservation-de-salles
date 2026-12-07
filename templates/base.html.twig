@@ -19,6 +19,17 @@
         {% endif %}
     </head>
     <body>
+        <nav>
+            {% if app.user %}
+                <span>{{ app.user.prenom }} {{ app.user.nom }}</span>
+                <form action="{{ path('app_logout') }}" method="post">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">
+                    <button type="submit">Déconnexion</button>
+                </form>
+            {% else %}
+                <a href="{{ path('app_login') }}">Connexion</a>
+            {% endif %}
+        </nav>
         {% block body %}{% endblock %}
     </body>
 </html>
