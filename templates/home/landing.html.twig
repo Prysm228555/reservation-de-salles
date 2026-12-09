@@ -1,0 +1,81 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Accueil | Réserva{% endblock %}
+
+{% block page_header %}
+    <section class="welcome-banner landing-banner">
+        <div>
+            <p class="eyebrow">RÉSERVATION DE SALLES</p>
+            <h1>Un espace adapté à chaque moment.</h1>
+            <p>Réserva vous aide à trouver et réserver simplement une salle pour vos réunions et votre travail au quotidien.</p>
+            <div class="landing-actions">
+                <a class="button button-primary" href="{{ path('app_login') }}">Se connecter <span aria-hidden="true">→</span></a>
+            </div>
+        </div>
+        <div class="welcome-illustration" aria-hidden="true">
+            <svg viewBox="0 0 72 72" fill="none">
+                <rect x="12" y="16" width="48" height="43" rx="6" stroke="currentColor" stroke-width="2.5"/>
+                <path d="M24 11v11m24-11v11M12 29h48M23 39h8m10 0h8m-26 9h8m10 0h8" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+        </div>
+    </section>
+{% endblock %}
+
+{% block body %}
+    <section class="landing-features" aria-label="Fonctionnalités de Réserva">
+        <article class="dashboard-card">
+            <span class="dashboard-card-count dashboard-card-count--icon" aria-hidden="true">⌕</span>
+            <span class="dashboard-card-title">Des espaces bien décrits</span>
+            <span class="dashboard-card-link">Comparez les salles, leur capacité et leurs équipements.</span>
+        </article>
+        <article class="dashboard-card">
+            <span class="dashboard-card-count dashboard-card-count--icon" aria-hidden="true">▦</span>
+            <span class="dashboard-card-title">Un créneau adapté</span>
+            <span class="dashboard-card-link">Choisissez votre date et votre horaire parmi les disponibilités.</span>
+        </article>
+        <article class="dashboard-card">
+            <span class="dashboard-card-count dashboard-card-count--icon" aria-hidden="true">✓</span>
+            <span class="dashboard-card-title">Un agenda toujours à portée de main</span>
+            <span class="dashboard-card-link">Retrouvez vos prochaines réservations depuis votre accueil personnel.</span>
+        </article>
+    </section>
+
+    <section class="landing-how" aria-labelledby="landing-how-title">
+        <header class="landing-section-heading">
+            <p class="eyebrow">SIMPLE ET RAPIDE</p>
+            <h2 id="landing-how-title">Comment ça marche ?</h2>
+            <p>Quelques étapes suffisent pour organiser votre prochain rendez-vous.</p>
+        </header>
+        <div class="landing-steps">
+            <article class="landing-step">
+                <span class="landing-step-number" aria-hidden="true">01</span>
+                <div>
+                    <h3>Connectez-vous</h3>
+                    <p>Accédez à votre espace avec le compte salarié fourni par votre organisation.</p>
+                </div>
+            </article>
+            <article class="landing-step">
+                <span class="landing-step-number" aria-hidden="true">02</span>
+                <div>
+                    <h3>Choisissez votre créneau</h3>
+                    <p>Sélectionnez une salle, un jour autorisé et un horaire disponible.</p>
+                </div>
+            </article>
+            <article class="landing-step">
+                <span class="landing-step-number" aria-hidden="true">03</span>
+                <div>
+                    <h3>Retrouvez votre réservation</h3>
+                    <p>Consultez vos prochaines réservations directement depuis votre page d’accueil.</p>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <section class="landing-cta" aria-label="Accéder à Réserva">
+        <div>
+            <h2>Prêt à organiser votre prochaine réunion ?</h2>
+            <p>Connectez-vous pour découvrir les salles et réserver votre prochain créneau.</p>
+        </div>
+        <a class="button button-primary" href="{{ path('app_login') }}">Accéder à mon espace <span aria-hidden="true">→</span></a>
+    </section>
+{% endblock %}

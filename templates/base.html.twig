@@ -21,7 +21,7 @@
     <body>
         <div class="app-shell">
             <header class="topbar">
-                <a class="brand" href="{{ path(app.user ? 'app_home' : 'app_login') }}">
+                <a class="brand" href="{{ path('app_home') }}">
                     <span class="brand-mark" aria-hidden="true">
                         <svg viewBox="0 0 32 32" fill="none">
                             <path d="M5 25V12.5L16 6l11 6.5V25H5Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
@@ -151,7 +151,7 @@
                     </aside>
                 {% endif %}
 
-                <main class="main-content{% if not app.user %} main-content--public{% endif %}">
+                <main class="main-content{% if not app.user %} main-content--public{% if app.request.attributes.get('_route') == 'app_home' %} main-content--landing{% endif %}{% endif %}">
                     {% for label, messages in app.flashes %}
                         {% for message in messages %}
                             <div class="flash flash--{{ label }}" role="status">{{ message }}</div>

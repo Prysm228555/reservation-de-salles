@@ -67,6 +67,28 @@ class ReservationRepository extends ServiceEntityRepository
     /**
      * @return Reservation[]
      */
+    public function findUpcomingForEmployee(Salarie $employee): array
+    {
+        return $this->createQueryBuilder('reservation')
+            ->leftJoin('reservation.salle_id', 'salle')
+            ->addSelect('salle')
+            ->andWhere('reservation.salarie_id = :employee')
+            ->andWhere('reservation.date_reservation >= :today')
+            ->andWhere('reservation.statut = :status')
+            ->setParameter('employee', $employee)
+            ->setParameter('today', new \DateTime('today'), \Doctrine\DBAL\Types\Types::DATE_MUTABLE)
+            ->setParameter('status', 'Confirmée')
+            ->orderBy('reservation.date_reservation', 'ASC')
+            ->addOrderBy('CASE WHEN reservation.creneau = :morning THEN 0 ELSE 1 END', 'ASC')
+            ->setParameter('morning', 'Matin')
+            ->setMaxResults(5)
+            ->getQuery()
+            ->getResult();
+    }
+
+    /**
+     * @return Reservation[]
+     */
     public function findPast(?Salarie $owner): array
     {
         $queryBuilder = $this->createQueryBuilder('reservation')

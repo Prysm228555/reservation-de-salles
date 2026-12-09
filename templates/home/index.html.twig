@@ -20,6 +20,51 @@
 {% endblock %}
 
 {% block body %}
+    <section class="data-card upcoming-reservations" aria-labelledby="upcoming-reservations-title">
+        <div class="data-card-heading">
+            <div>
+                <h2 id="upcoming-reservations-title">Mes prochaines réservations</h2>
+                <p>Vos cinq prochains créneaux confirmés</p>
+            </div>
+            <a class="text-action" href="{{ path('app_reservation_index') }}">
+                {{ is_granted('ROLE_GESTIONNAIRE') ? 'Toutes les réservations' : 'Toutes mes réservations' }} →
+            </a>
+        </div>
+        <div class="table-scroll">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Créneau</th>
+                        <th>Salle</th>
+                        <th><span class="visually-hidden">Détails</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for reservation in upcomingReservations %}
+                        <tr>
+                            <td>
+                                {% if reservation.dateReservation|date('Y-m-d') == 'now'|date('Y-m-d') %}
+                                    <span class="status-pill">Aujourd’hui</span>
+                                {% endif %}
+                                {{ reservation.dateReservation|date('d/m/Y') }}
+                            </td>
+                            <td>{{ reservation.creneau }}</td>
+                            <td>{{ reservation.salleId ? reservation.salleId.nom : '—' }}</td>
+                            <td class="table-actions">
+                                <a class="text-action" href="{{ path('app_reservation_show', {id: reservation.id}) }}">Détails</a>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td class="empty-cell" colspan="4">Vous n’avez pas encore de réservation à venir.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
     <section class="profile-card" aria-label="Informations du compte">
         <span class="avatar" aria-hidden="true">{{ app.user.prenom|first|upper }}{{ app.user.nom|first|upper }}</span>
         <div class="profile-details">

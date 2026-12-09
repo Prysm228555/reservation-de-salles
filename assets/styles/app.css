@@ -59,7 +59,9 @@ input:focus-visible {
 }
 
 .app-shell {
+    display: flex;
     min-height: 100vh;
+    flex-direction: column;
 }
 
 .topbar {
@@ -187,6 +189,7 @@ input:focus-visible {
 }
 
 .workspace {
+    flex: 1;
     min-height: calc(100vh - 82px);
 }
 
@@ -285,9 +288,11 @@ input:focus-visible {
 }
 
 .main-content {
+    display: flex;
     width: 100%;
     max-width: 1440px;
     min-width: 0;
+    flex-direction: column;
     margin: 0 auto;
     padding: clamp(26px, 4vw, 54px) clamp(22px, 5vw, 72px) 24px;
 }
@@ -304,11 +309,41 @@ input:focus-visible {
     width: 100%;
 }
 
+.main-content--public:not(.main-content--landing) > .auth-card {
+    margin-top: auto;
+}
+
+.main-content--landing > .welcome-banner,
+.main-content--landing > .landing-features {
+    width: 100%;
+}
+
+.main-content--landing > .welcome-banner {
+    margin-top: auto;
+}
+
+.main-content--landing > .landing-features {
+    margin-bottom: 0;
+}
+
+.main-content--landing > .landing-how,
+.main-content--landing > .landing-cta {
+    width: 100%;
+}
+
+.main-content--landing > .landing-cta {
+    margin-bottom: auto;
+}
+
+.main-content--landing > .page-footer {
+    margin-top: 24px;
+}
+
 .page-footer {
     display: flex;
     justify-content: space-between;
     gap: 12px;
-    margin-top: 42px;
+    margin-top: auto;
     padding-top: 18px;
     border-top: 1px solid var(--line);
     color: #929aab;
@@ -387,6 +422,139 @@ input:focus-visible {
     color: #e0e4ff;
     font-size: 14px;
     line-height: 1.7;
+}
+
+.landing-actions {
+    margin-top: 20px;
+}
+
+.landing-actions .button-primary {
+    width: auto;
+    margin: 0;
+}
+
+.landing-features {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 17px;
+    margin-top: 24px;
+}
+
+.landing-features .dashboard-card {
+    min-height: 165px;
+}
+
+.landing-how {
+    margin-top: clamp(42px, 6vw, 54px);
+}
+
+.landing-section-heading {
+    margin-bottom: 22px;
+    text-align: center;
+}
+
+.landing-section-heading h2 {
+    margin: 0;
+    color: var(--navy);
+    font-family: Inter, 'Segoe UI', sans-serif;
+    font-size: clamp(22px, 2.5vw, 29px);
+    font-weight: 800;
+    letter-spacing: -0.8px;
+}
+
+.landing-section-heading > p:last-child {
+    margin: 9px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.landing-steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 17px;
+}
+
+.landing-step {
+    display: flex;
+    min-width: 0;
+    gap: 15px;
+    padding: 22px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: 0 5px 18px rgb(34 47 79 / 3%);
+}
+
+.landing-step-number {
+    display: grid;
+    width: 38px;
+    height: 38px;
+    flex: 0 0 auto;
+    place-items: center;
+    border-radius: 12px;
+    background: var(--accent-soft);
+    color: var(--accent-dark);
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.landing-step h3 {
+    margin: 2px 0 7px;
+    color: var(--navy);
+    font-family: Inter, 'Segoe UI', sans-serif;
+    font-size: 13px;
+}
+
+.landing-step p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.65;
+}
+
+.landing-cta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-top: 24px;
+    padding: 24px 28px;
+    border: 1px solid #e2e5fc;
+    border-radius: var(--radius);
+    background: linear-gradient(110deg, #f1f2ff, #fafaff);
+}
+
+.landing-cta h2 {
+    margin: 0;
+    color: var(--navy);
+    font-family: Inter, 'Segoe UI', sans-serif;
+    font-size: 16px;
+}
+
+.landing-cta p {
+    margin: 7px 0 0;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.landing-cta .button-primary {
+    width: auto;
+    flex: 0 0 auto;
+    margin: 0;
+}
+
+.upcoming-reservations {
+    margin-bottom: 20px;
+}
+
+.upcoming-reservations .data-card-heading {
+    gap: 14px;
+}
+
+.upcoming-reservations .text-action {
+    margin-left: 0;
 }
 
 .welcome-illustration {
@@ -1195,6 +1363,19 @@ input:focus-visible {
     .welcome-illustration svg {
         width: 48px;
     }
+
+    .landing-features {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .landing-steps {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .landing-cta {
+        align-items: flex-start;
+        flex-direction: column;
+    }
 }
 
 @media (max-width: 520px) {
@@ -1258,7 +1439,7 @@ input:focus-visible {
 
     .page-footer {
         flex-direction: column;
-        margin-top: 30px;
+        margin-top: auto;
     }
 
     .form-fields {
