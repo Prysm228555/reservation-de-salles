@@ -65,21 +65,4 @@
         </div>
     </section>
 
-    <section class="profile-card" aria-label="Informations du compte">
-        <span class="avatar" aria-hidden="true">{{ app.user.prenom|first|upper }}{{ app.user.nom|first|upper }}</span>
-        <div class="profile-details">
-            <small>COMPTE CONNECTÉ</small>
-            <h2>{{ app.user.prenom }} {{ app.user.nom }}</h2>
-            <p>{{ app.user.email }}</p>
-        </div>
-        <span class="role-pill">
-            {% if is_granted('ROLE_ADMIN') %}
-                Administrateur
-            {% elseif is_granted('ROLE_GESTIONNAIRE') %}
-                Gestionnaire
-            {% else %}
-                Salarié
-            {% endif %}
-        </span>
-    </section>
 {% endblock %}
