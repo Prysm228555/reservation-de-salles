@@ -11,10 +11,18 @@
 {% endblock %}
 
 {% block body %}
+    {% set form_attributes = {class: 'entity-form'} %}
+    {% if availability_url is defined %}
+        {% set form_attributes = form_attributes|merge({'data-reservation-availability-url': availability_url}) %}
+    {% endif %}
+
     <section class="content-card">
-        {{ form_start(form, {attr: {class: 'entity-form'}}) }}
+        {{ form_start(form, {attr: form_attributes}) }}
             <div class="form-fields">
                 {{ form_widget(form) }}
+                {% if availability_url is defined %}
+                    <p class="reservation-availability" data-reservation-availability-message role="status" aria-live="polite"></p>
+                {% endif %}
             </div>
             <div class="form-actions">
                 <a class="button button-outline" href="{{ path(back_route) }}">Annuler</a>

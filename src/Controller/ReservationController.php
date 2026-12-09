@@ -8,12 +8,14 @@ use App\Form\ReservationType;
 use App\Repository\ReservationRepository;
 use App\Repository\ReservationHistoryRepository;
 use App\Repository\ReservationSettingsRepository;
+use App\Repository\SalarieRepository;
 use App\Repository\SalleRepository;
 use App\Security\ReservationVoter;
 use App\Service\ReservationService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormInterface;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -98,7 +100,73 @@ final class ReservationController extends AbstractController
             'page_title' => 'Nouvelle réservation',
             'page_description' => 'Choisissez une salle, une date et un créneau.',
             'back_route' => 'app_reservation_index',
+            'availability_url' => $this->generateUrl('app_reservation_availability'),
         ]);
+    }
+
+    #[Route('/availability', name: 'app_reservation_availability', methods: ['GET'])]
+    public function availability(
+        Request $request,
+        ReservationSettingsRepository $settingsRepository,
+        ReservationService $reservationService,
+        ReservationRepository $reservationRepository,
+        SalleRepository $salleRepository,
+        SalarieRepository $salarieRepository,
+    ): JsonResponse {
+        $user = $this->currentSalarie();
+        $canManage = $this->isGranted('ROLE_GESTIONNAIRE');
+        $existingReservation = null;
+        $existingId = $request->query->getInt('reservation');
+        if ($existingId !== 0) {
+            $existingReservation = $reservationRepository->find($existingId);
+            if ($existingReservation === null) {
+                throw $this->createNotFoundException();
+            }
+            $this->denyAccessUnlessGranted(ReservationVoter::EDIT, $existingReservation);
+        }
+
+        $dateValue = $request->query->getString('date');
+        $date = preg_match('/^\d{4}-\d{2}-\d{2}$/D', $dateValue) === 1
+            ? \DateTime::createFromFormat('!Y-m-d', $dateValue)
+            : false;
+        if ($date === false || $date->format('Y-m-d') !== $dateValue) {
+            return $this->json([
+                'valid' => false,
+                'errors' => ['Veuillez sélectionner une date valide.'],
+            ]);
+        }
+
+        $roomId = $request->query->getInt('room');
+        $employeeId = $request->query->getInt('employee');
+        $room = $roomId > 0 ? $salleRepository->find($roomId) : null;
+        $employee = $canManage
+            ? ($employeeId > 0 ? $salarieRepository->find($employeeId) : null)
+            : $user;
+        $status = $request->query->getString('status');
+        if (!in_array($status, ['Confirmée', 'Terminée', 'Annulée'], true)) {
+            $status = 'Confirmée';
+        }
+
+        $reservation = (new Reservation())
+            ->setDateReservation($date)
+            ->setCreneau($request->query->getString('slot'))
+            ->setSalleId($room)
+            ->setSalarieId($employee)
+            ->setStatut($status);
+        if ($existingReservation !== null) {
+            $existingId = $existingReservation->getId();
+            if ($existingId === null) {
+                throw new \LogicException('A persisted reservation must have an identifier.');
+            }
+            $reservation->setId($existingId);
+        }
+
+        $errors = $reservationService->validateAvailability(
+            $reservation,
+            $settingsRepository->getSettings()->getAllowedDays(),
+        );
+
+        return $this->json(['valid' => $errors === [], 'errors' => $errors]);
     }
 
     #[Route('/{id}', name: 'app_reservation_show', methods: ['GET'])]
@@ -161,6 +229,9 @@ final class ReservationController extends AbstractController
             'page_title' => 'Modifier la réservation',
             'page_description' => 'Mettez à jour les informations de cette réservation.',
             'back_route' => 'app_reservation_index',
+            'availability_url' => $this->generateUrl('app_reservation_availability', [
+                'reservation' => $reservation->getId(),
+            ]),
         ]);
     }
 
@@ -196,7 +267,14 @@ final class ReservationController extends AbstractController
     private function addReservationErrors(FormInterface $form, array $errors): void
     {
         foreach ($errors as $error) {
-            $field = str_starts_with($error, 'Le créneau') ? 'creneau' : 'date_reservation';
+            $field = match (true) {
+                str_starts_with($error, 'Le créneau'),
+                str_starts_with($error, 'Cette salle'),
+                str_starts_with($error, 'Vous avez déjà') => 'creneau',
+                str_starts_with($error, 'Veuillez sélectionner une salle') => 'salle_id',
+                str_starts_with($error, 'Veuillez sélectionner un salarié') => 'salarie_id',
+                default => 'date_reservation',
+            };
             $form->get($field)->addError(new FormError($error));
         }
     }

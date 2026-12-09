@@ -1023,6 +1023,20 @@ input:focus-visible {
     min-width: 0;
 }
 
+.reservation-availability {
+    grid-column: 1 / -1;
+    margin: 0;
+    font-size: 12px;
+}
+
+.reservation-availability.is-error {
+    color: #a83d43;
+}
+
+.reservation-availability.is-success {
+    color: #28774e;
+}
+
 .entity-form label {
     display: block;
     margin-bottom: 7px;

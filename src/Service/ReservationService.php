@@ -100,7 +100,8 @@ class ReservationService
 
         try {
             $this->lockRoom($reservation);
-            $errors = $this->validate($reservation, $allowedDays);
+            $this->lockEmployee($reservation);
+            $errors = $this->validateAvailability($reservation, $allowedDays);
             if ($errors !== []) {
                 $connection->rollBack();
 
@@ -138,11 +139,12 @@ class ReservationService
      *
      * @return string[]
      */
-    private function validate(Reservation $reservation, array $allowedDays): array
+    public function validateAvailability(Reservation $reservation, array $allowedDays): array
     {
         $errors = [];
         $date = $reservation->getDateReservation();
         $room = $reservation->getSalleId();
+        $employee = $reservation->getSalarieId();
         $slot = $reservation->getCreneau();
         $status = $reservation->getStatut();
 
@@ -156,9 +158,17 @@ class ReservationService
         }
         if ($room === null) {
             $errors[] = 'Veuillez sélectionner une salle.';
+        }
+        if ($employee === null) {
+            $errors[] = 'Veuillez sélectionner un salarié.';
         } elseif ($isAllowedDay && $isAllowedSlot && in_array($status, self::BLOCKING_STATUSES, true)
-            && $this->reservationRepository->hasConflictingReservation($reservation)) {
-            $errors[] = 'Cette salle est déjà réservée à cette date et sur ce créneau.';
+            && $room !== null) {
+            if ($this->reservationRepository->hasConflictingReservation($reservation)) {
+                $errors[] = 'Cette salle est déjà réservée à cette date et sur ce créneau.';
+            }
+            if ($this->reservationRepository->hasConflictingEmployeeReservation($reservation)) {
+                $errors[] = 'Vous avez déjà une réservation à cette date et sur ce créneau.';
+            }
         }
 
         return $errors;
@@ -169,6 +179,14 @@ class ReservationService
         $room = $reservation->getSalleId();
         if ($room !== null) {
             $this->entityManager->lock($room, LockMode::PESSIMISTIC_WRITE);
+        }
+    }
+
+    private function lockEmployee(Reservation $reservation): void
+    {
+        $employee = $reservation->getSalarieId();
+        if ($employee !== null) {
+            $this->entityManager->lock($employee, LockMode::PESSIMISTIC_WRITE);
         }
     }
 

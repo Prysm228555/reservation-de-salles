@@ -38,6 +38,32 @@ class ReservationRepository extends ServiceEntityRepository
         return (int) $queryBuilder->getQuery()->getSingleScalarResult() > 0;
     }
 
+    public function hasConflictingEmployeeReservation(Reservation $reservation): bool
+    {
+        $employee = $reservation->getSalarieId();
+        if ($employee === null) {
+            return false;
+        }
+
+        $queryBuilder = $this->createQueryBuilder('reservation')
+            ->select('COUNT(reservation.id)')
+            ->andWhere('reservation.salarie_id = :employee')
+            ->andWhere('reservation.date_reservation = :date')
+            ->andWhere('reservation.creneau = :slot')
+            ->andWhere('reservation.statut IN (:statuses)')
+            ->setParameter('employee', $employee)
+            ->setParameter('date', $reservation->getDateReservation(), \Doctrine\DBAL\Types\Types::DATE_MUTABLE)
+            ->setParameter('slot', $reservation->getCreneau())
+            ->setParameter('statuses', ['Confirmée', 'Terminée']);
+
+        if ($reservation->getId() !== null) {
+            $queryBuilder->andWhere('reservation.id != :id')
+                ->setParameter('id', $reservation->getId());
+        }
+
+        return (int) $queryBuilder->getQuery()->getSingleScalarResult() > 0;
+    }
+
     /**
      * @return Reservation[]
      */
