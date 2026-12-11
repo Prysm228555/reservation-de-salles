@@ -1,0 +1,11 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Accès refusé (403) | Réserva{% endblock %}
+
+{% block body %}
+    {% include 'shared/error_page.html.twig' with {
+        code: 403,
+        title: 'Accès refusé',
+        message: 'Vous n’avez pas les autorisations nécessaires pour consulter cette page.'
+    } only %}
+{% endblock %}

@@ -2,12 +2,38 @@
 
 namespace App\Tests\Controller;
 
+use App\Controller\SecurityController;
 use App\Entity\Salarie;
 use App\Repository\ReservationRepository;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
+use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
+use Symfony\Component\Security\Http\Authentication\AuthenticationUtils;
 
 class SecurityControllerTest extends WebTestCase
 {
+    public function testAuthenticatedUserIsRedirectedAwayFromLogin(): void
+    {
+        $token = $this->createStub(TokenInterface::class);
+        $token->method('getUser')->willReturn(new Salarie());
+        $tokenStorage = $this->createStub(TokenStorageInterface::class);
+        $tokenStorage->method('getToken')->willReturn($token);
+        $router = $this->createStub(UrlGeneratorInterface::class);
+        $router->method('generate')->willReturn('/');
+
+        $container = new ContainerBuilder();
+        $container->set('security.token_storage', $tokenStorage);
+        $container->set('router', $router);
+
+        $controller = new SecurityController();
+        $controller->setContainer($container);
+        $response = $controller->login($this->createStub(AuthenticationUtils::class));
+
+        self::assertSame('/', $response->headers->get('Location'));
+    }
+
     public function testLoginPageIsAvailableWithoutAuthentication(): void
     {
         $client = static::createClient();

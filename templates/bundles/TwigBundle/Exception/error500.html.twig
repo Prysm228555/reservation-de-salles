@@ -1,0 +1,11 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Erreur serveur (500) | Réserva{% endblock %}
+
+{% block body %}
+    {% include 'shared/error_page.html.twig' with {
+        code: 500,
+        title: 'Un problème est survenu',
+        message: 'Le serveur n’a pas pu traiter votre demande. Veuillez réessayer dans quelques instants.'
+    } only %}
+{% endblock %}

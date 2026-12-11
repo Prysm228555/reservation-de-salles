@@ -1,0 +1,11 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Erreur {{ status_code|default(500) }} | Réserva{% endblock %}
+
+{% block body %}
+    {% include 'shared/error_page.html.twig' with {
+        code: status_code|default(500),
+        title: 'Cette page ne peut pas être affichée',
+        message: 'Une erreur est survenue. Vous pouvez revenir à l’accueil et réessayer.'
+    } only %}
+{% endblock %}
