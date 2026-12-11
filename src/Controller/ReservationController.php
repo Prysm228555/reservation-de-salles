@@ -4,9 +4,9 @@ namespace App\Controller;
 
 use App\Entity\Reservation;
 use App\Entity\Salarie;
+use App\Entity\Site;
 use App\Form\ReservationType;
 use App\Repository\ReservationRepository;
-use App\Repository\ReservationHistoryRepository;
 use App\Repository\ReservationSettingsRepository;
 use App\Repository\SalarieRepository;
 use App\Repository\SalleRepository;
@@ -32,35 +32,31 @@ final class ReservationController extends AbstractController
         SalleRepository $salleRepository,
     ): Response {
         $user = $this->currentSalarie();
-        $owner = $this->isGranted('ROLE_GESTIONNAIRE') ? null : $user;
+        $siteId = $user->getSiteId()?->getId() ?? 0;
         $search = trim($request->query->getString('q'));
         $status = $request->query->getString('status') ?: null;
         $date = $request->query->getString('date') ?: null;
         $roomId = $request->query->getInt('room') ?: null;
 
         return $this->render('reservation/index.html.twig', [
-            'reservations' => $reservationRepository->search($owner, $search, $status, $date, $roomId),
-            'salles' => $salleRepository->findBy([], ['nom' => 'ASC']),
+            'reservations' => $reservationRepository->search(
+                null,
+                $search,
+                $status,
+                $date,
+                $roomId,
+                $siteId,
+            ),
+            'salles' => $user->getSiteId() === null
+                ? []
+                : $salleRepository->findBy(['site_id' => $user->getSiteId()], ['nom' => 'ASC']),
             'filters' => [
                 'search' => $search,
                 'status' => $status,
                 'date' => $date,
                 'room' => $roomId,
+                'all' => false,
             ],
-        ]);
-    }
-
-    #[Route('/historique', name: 'app_reservation_history', methods: ['GET'])]
-    public function history(
-        ReservationRepository $reservationRepository,
-        ReservationHistoryRepository $historyRepository,
-    ): Response {
-        $user = $this->currentSalarie();
-        $isManager = $this->isGranted('ROLE_GESTIONNAIRE');
-
-        return $this->render('reservation/history.html.twig', [
-            'pastReservations' => $reservationRepository->findPast($isManager ? null : $user),
-            'historyEntries' => $historyRepository->findForUser($isManager ? null : $user->getId()),
         ]);
     }
 
@@ -80,7 +76,10 @@ final class ReservationController extends AbstractController
             $reservation->setSalarieId($user);
         }
 
-        $form = $this->createForm(ReservationType::class, $reservation, ['can_manage' => $canManage]);
+        $form = $this->createForm(ReservationType::class, $reservation, [
+            'can_manage' => $canManage,
+            'site' => $this->reservationSite($user),
+        ]);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
@@ -89,7 +88,11 @@ final class ReservationController extends AbstractController
             if ($errors === []) {
                 $this->addFlash('success', 'La réservation a été créée.');
 
-                return $this->redirectToRoute('app_reservation_index', [], Response::HTTP_SEE_OTHER);
+                return $this->redirectToRoute(
+                    'app_reservation_index',
+                    [],
+                    Response::HTTP_SEE_OTHER,
+                );
             }
 
             $this->addReservationErrors($form, $errors);
@@ -115,6 +118,8 @@ final class ReservationController extends AbstractController
     ): JsonResponse {
         $user = $this->currentSalarie();
         $canManage = $this->isGranted('ROLE_GESTIONNAIRE');
+        $isAdmin = $this->isGranted('ROLE_ADMIN');
+        $site = $user->getSiteId();
         $existingReservation = null;
         $existingId = $request->query->getInt('reservation');
         if ($existingId !== 0) {
@@ -139,9 +144,21 @@ final class ReservationController extends AbstractController
         $roomId = $request->query->getInt('room');
         $employeeId = $request->query->getInt('employee');
         $room = $roomId > 0 ? $salleRepository->find($roomId) : null;
+        if (!$isAdmin && ($site === null || $room?->getSiteId()?->getId() !== $site->getId())) {
+            return $this->json([
+                'valid' => false,
+                'errors' => ['Veuillez choisir une salle de votre site.'],
+            ]);
+        }
         $employee = $canManage
             ? ($employeeId > 0 ? $salarieRepository->find($employeeId) : null)
             : $user;
+        if (!$isAdmin && ($site === null || $employee?->getSiteId()?->getId() !== $site->getId())) {
+            return $this->json([
+                'valid' => false,
+                'errors' => ['Veuillez choisir un salarié de votre site.'],
+            ]);
+        }
         $status = $request->query->getString('status');
         if (!in_array($status, ['Confirmée', 'Terminée', 'Annulée'], true)) {
             $status = 'Confirmée';
@@ -202,8 +219,10 @@ final class ReservationController extends AbstractController
     ): Response {
         $this->denyAccessUnlessGranted(ReservationVoter::EDIT, $reservation);
         $beforeData = $reservationService->snapshot($reservation);
+        $canManage = $this->isGranted('ROLE_GESTIONNAIRE');
         $form = $this->createForm(ReservationType::class, $reservation, [
-            'can_manage' => $this->isGranted('ROLE_GESTIONNAIRE'),
+            'can_manage' => $canManage,
+            'site' => $this->reservationSite($this->currentSalarie()),
         ]);
         $form->handleRequest($request);
 
@@ -218,7 +237,11 @@ final class ReservationController extends AbstractController
             if ($errors === []) {
                 $this->addFlash('success', 'La réservation a été modifiée.');
 
-                return $this->redirectToRoute('app_reservation_index', [], Response::HTTP_SEE_OTHER);
+                return $this->redirectToRoute(
+                    'app_reservation_index',
+                    [],
+                    Response::HTTP_SEE_OTHER,
+                );
             }
 
             $this->addReservationErrors($form, $errors);
@@ -259,6 +282,15 @@ final class ReservationController extends AbstractController
         }
 
         return $user;
+    }
+
+    private function reservationSite(Salarie $user): ?Site
+    {
+        if ($this->isGranted('ROLE_ADMIN')) {
+            return null;
+        }
+
+        return $user->getSiteId() ?? throw $this->createAccessDeniedException();
     }
 
     /**

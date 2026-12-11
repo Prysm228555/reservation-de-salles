@@ -3,6 +3,8 @@
 namespace App\Controller;
 
 use App\Form\ReservationSettingsType;
+use App\Repository\ReservationHistoryRepository;
+use App\Repository\ReservationRepository;
 use App\Repository\ReservationSettingsRepository;
 use App\Repository\SalarieRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -21,6 +23,17 @@ final class AdminController extends AbstractController
     {
         return $this->render('admin/index.html.twig', [
             'salarie_count' => $salarieRepository->count([]),
+        ]);
+    }
+
+    #[Route('/history', name: 'history', methods: ['GET'])]
+    public function history(
+        ReservationRepository $reservationRepository,
+        ReservationHistoryRepository $historyRepository,
+    ): Response {
+        return $this->render('reservation/history.html.twig', [
+            'pastReservations' => $reservationRepository->findPast(null),
+            'historyEntries' => $historyRepository->findForUser(null),
         ]);
     }
 

@@ -2,11 +2,13 @@
 
 namespace App\Controller;
 
+use App\Entity\Salarie;
 use App\Repository\EquipementRepository;
 use App\Repository\ReservationRepository;
 use App\Repository\SalleRepository;
 use App\Repository\SiteRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -19,14 +21,90 @@ final class ManagementController extends AbstractController
     public function index(
         ReservationRepository $reservationRepository,
         SalleRepository $salleRepository,
+        EquipementRepository $equipementRepository,
+    ): Response {
+        $user = $this->currentSalarie();
+        $isAdmin = $this->isGranted('ROLE_ADMIN');
+        $siteId = $user->getSiteId()?->getId() ?? 0;
+        $dashboard = [
+            'reservation_count' => $isAdmin ? $reservationRepository->count([]) : $reservationRepository->countForSite($siteId),
+            'salle_count' => $isAdmin ? $salleRepository->count([]) : $salleRepository->countForSite($siteId),
+        ];
+
+        if ($isAdmin) {
+            $dashboard['equipement_count'] = $equipementRepository->count([]);
+        }
+
+        return $this->render('management/index.html.twig', $dashboard);
+    }
+
+    #[Route('/reservations', name: 'reservations', methods: ['GET'])]
+    public function reservations(
+        Request $request,
+        ReservationRepository $reservationRepository,
+        SalleRepository $salleRepository,
+    ): Response {
+        $search = trim($request->query->getString('q'));
+        $status = $request->query->getString('status') ?: null;
+        $date = $request->query->getString('date') ?: null;
+        $roomId = $request->query->getInt('room') ?: null;
+        $user = $this->currentSalarie();
+        $siteId = $this->isGranted('ROLE_ADMIN') ? null : ($user->getSiteId()?->getId() ?? 0);
+
+        return $this->render('reservation/index.html.twig', [
+            'reservations' => $reservationRepository->search(null, $search, $status, $date, $roomId, $siteId),
+            'salles' => $siteId === null
+                ? $salleRepository->findBy([], ['nom' => 'ASC'])
+                : $salleRepository->findBy(['site_id' => $user->getSiteId()], ['nom' => 'ASC']),
+            'filters' => [
+                'search' => $search,
+                'status' => $status,
+                'date' => $date,
+                'room' => $roomId,
+                'all' => true,
+            ],
+        ]);
+    }
+
+    #[Route('/salles', name: 'salles', methods: ['GET'])]
+    public function salles(
+        Request $request,
+        SalleRepository $salleRepository,
         SiteRepository $siteRepository,
         EquipementRepository $equipementRepository,
     ): Response {
-        return $this->render('management/index.html.twig', [
-            'reservation_count' => $reservationRepository->count([]),
-            'salle_count' => $salleRepository->count([]),
-            'site_count' => $siteRepository->count([]),
-            'equipement_count' => $equipementRepository->count([]),
+        $search = trim($request->query->getString('q'));
+        $siteId = $request->query->getInt('site') ?: null;
+        $minimumCapacity = $request->query->getInt('capacity') ?: null;
+        $equipmentId = $request->query->getInt('equipment') ?: null;
+        $user = $this->currentSalarie();
+        $isAdmin = $this->isGranted('ROLE_ADMIN');
+        $effectiveSiteId = $isAdmin ? $siteId : ($user->getSiteId()?->getId() ?? 0);
+
+        return $this->render('salle/index.html.twig', [
+            'salles' => $salleRepository->search($search, $effectiveSiteId, $minimumCapacity, $equipmentId),
+            'sites' => $isAdmin
+                ? $siteRepository->findBy([], ['nom' => 'ASC'])
+                : ($user->getSiteId() === null ? [] : [$user->getSiteId()]),
+            'equipements' => $equipementRepository->findBy([], ['nom' => 'ASC']),
+            'can_manage' => true,
+            'filters' => [
+                'search' => $search,
+                'site' => $effectiveSiteId,
+                'capacity' => $minimumCapacity,
+                'equipment' => $equipmentId,
+                'all' => true,
+            ],
         ]);
+    }
+
+    private function currentSalarie(): Salarie
+    {
+        $user = $this->getUser();
+        if (!$user instanceof Salarie) {
+            throw $this->createAccessDeniedException();
+        }
+
+        return $user;
     }
 }

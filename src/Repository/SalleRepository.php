@@ -16,6 +16,17 @@ class SalleRepository extends ServiceEntityRepository
         parent::__construct($registry, Salle::class);
     }
 
+    public function countForSite(int $siteId): int
+    {
+        return (int) $this->createQueryBuilder('salle')
+            ->select('COUNT(salle.id)')
+            ->innerJoin('salle.site_id', 'site')
+            ->andWhere('site.id = :siteId')
+            ->setParameter('siteId', $siteId)
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
     /** @return Salle[] */
     public function search(?string $search = null, ?int $siteId = null, ?int $minimumCapacity = null, ?int $equipmentId = null): array
     {

@@ -17,6 +17,18 @@ class ReservationRepository extends ServiceEntityRepository
         parent::__construct($registry, Reservation::class);
     }
 
+    public function countForSite(int $siteId): int
+    {
+        return (int) $this->createQueryBuilder('reservation')
+            ->select('COUNT(reservation.id)')
+            ->innerJoin('reservation.salle_id', 'salle')
+            ->innerJoin('salle.site_id', 'site')
+            ->andWhere('site.id = :siteId')
+            ->setParameter('siteId', $siteId)
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
     public function hasConflictingReservation(Reservation $reservation): bool
     {
         $queryBuilder = $this->createQueryBuilder('reservation')
@@ -107,7 +119,14 @@ class ReservationRepository extends ServiceEntityRepository
     }
 
     /** @return Reservation[] */
-    public function search(?\App\Entity\Salarie $owner = null, ?string $search = null, ?string $status = null, ?string $date = null, ?int $roomId = null): array
+    public function search(
+        ?Salarie $owner = null,
+        ?string $search = null,
+        ?string $status = null,
+        ?string $date = null,
+        ?int $roomId = null,
+        ?int $siteId = null,
+    ): array
     {
         $qb = $this->createQueryBuilder('reservation')
             ->leftJoin('reservation.salle_id', 'salle')
@@ -141,6 +160,11 @@ class ReservationRepository extends ServiceEntityRepository
         }
         if ($roomId !== null) {
             $qb->andWhere('salle.id = :roomId')->setParameter('roomId', $roomId);
+        }
+        if ($siteId !== null) {
+            $qb->leftJoin('salle.site_id', 'site')
+                ->andWhere('site.id = :siteId')
+                ->setParameter('siteId', $siteId);
         }
 
         return $qb->getQuery()->getResult();

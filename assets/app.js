@@ -125,3 +125,94 @@ if (reservationForm instanceof HTMLFormElement) {
 
     checkAvailability();
 }
+
+const passwordChangeForm = document.querySelector('[data-password-change-form]');
+
+if (passwordChangeForm instanceof HTMLFormElement) {
+    const newPasswordField = passwordChangeForm.querySelector('[name$="[newPassword][first]"]');
+    const confirmationField = passwordChangeForm.querySelector('[name$="[newPassword][second]"]');
+    const passwordStatus = passwordChangeForm.querySelector('[data-password-status]');
+    const matchStatus = passwordChangeForm.querySelector('[data-password-match-status]');
+
+    if (newPasswordField instanceof HTMLInputElement && confirmationField instanceof HTMLInputElement) {
+        const rules = {
+            length: (value) => Array.from(value).length >= 12,
+            uppercase: (value) => /\p{Lu}/u.test(value),
+            lowercase: (value) => /\p{Ll}/u.test(value),
+            digit: (value) => /\p{Nd}/u.test(value),
+            special: (value) => /[\p{P}\p{S}]/u.test(value),
+        };
+
+        const updatePasswordFeedback = () => {
+            const password = newPasswordField.value;
+            const confirmation = confirmationField.value;
+            const ruleResults = Object.entries(rules).map(([rule, isValid]) => {
+                const element = passwordChangeForm.querySelector(`[data-password-rule="${rule}"]`);
+                const valid = isValid(password);
+                element?.classList.toggle('is-valid', valid);
+                element?.classList.toggle('is-invalid', password !== '' && !valid);
+
+                return valid;
+            });
+            const passwordIsValid = ruleResults.every(Boolean);
+            const confirmationMatches = password !== '' && confirmation !== '' && password === confirmation;
+
+            if (passwordStatus) {
+                passwordStatus.textContent = password === ''
+                    ? ''
+                    : passwordIsValid
+                        ? 'Le nouveau mot de passe respecte toutes les conditions.'
+                        : 'Le nouveau mot de passe ne respecte pas encore toutes les conditions.';
+                passwordStatus.classList.toggle('is-success', passwordIsValid);
+                passwordStatus.classList.toggle('is-error', password !== '' && !passwordIsValid);
+            }
+
+            if (matchStatus) {
+                let matchMessage = '';
+                if (password !== '' || confirmation !== '') {
+                    if (confirmation === '') {
+                        matchMessage = 'Saisissez la confirmation du mot de passe.';
+                    } else if (password === '') {
+                        matchMessage = 'Saisissez d’abord un nouveau mot de passe.';
+                    } else {
+                        matchMessage = confirmationMatches
+                            ? 'La confirmation correspond.'
+                            : 'La confirmation ne correspond pas.';
+                    }
+                }
+
+                matchStatus.textContent = matchMessage;
+                matchStatus.classList.toggle('is-success', confirmationMatches);
+                matchStatus.classList.toggle(
+                    'is-error',
+                    (password !== '' || confirmation !== '') && !confirmationMatches,
+                );
+            }
+
+            return passwordIsValid && confirmationMatches;
+        };
+
+        newPasswordField.addEventListener('input', updatePasswordFeedback);
+        confirmationField.addEventListener('input', updatePasswordFeedback);
+        passwordChangeForm.addEventListener('submit', (event) => {
+            if (!updatePasswordFeedback()) {
+                event.preventDefault();
+                newPasswordField.focus();
+            }
+        });
+
+        updatePasswordFeedback();
+    }
+}
+
+document.addEventListener('submit', (event) => {
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement) || !form.hasAttribute('data-confirm-delete')) {
+        return;
+    }
+
+    const message = form.dataset.confirmDelete || 'Voulez-vous vraiment supprimer cet élément ? Cette action est définitive.';
+    if (!window.confirm(message)) {
+        event.preventDefault();
+    }
+});

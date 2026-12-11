@@ -5,12 +5,11 @@
 {% block page_header %}
     <header class="page-title-row">
         <div class="page-heading">
-            <p class="eyebrow">ESPACE PERSONNEL</p>
-            <h1>{{ is_granted('ROLE_GESTIONNAIRE') ? 'Toutes les réservations' : 'Mes réservations' }}</h1>
-            <p>Consultez et gérez les réservations de salles.</p>
+            <p class="eyebrow">{{ filters.all ? 'ESPACE GESTIONNAIRE' : 'ESPACE PERSONNEL' }}</p>
+            <h1>{{ filters.all ? 'Toutes les réservations' : 'Réservations de mon site' }}</h1>
+            <p>{{ filters.all ? 'Consultez les réservations de tous les sites.' : 'Consultez les réservations des salles de votre site.' }}</p>
         </div>
         <div class="page-actions">
-            <a class="button button-outline" href="{{ path('app_reservation_history') }}">Historique</a>
             <a class="button button-primary" href="{{ path('app_reservation_new') }}">Nouvelle réservation</a>
         </div>
     </header>
@@ -46,7 +45,7 @@
         </div>
         <button class="button button-primary button-small" type="submit">Filtrer</button>
         {% if filters.search or filters.room or filters.status or filters.date %}
-            <a class="button button-outline button-small" href="{{ path('app_reservation_index') }}">Réinitialiser</a>
+            <a class="button button-outline button-small" href="{{ path(filters.all ? 'app_gestionnaire_reservations' : 'app_reservation_index') }}">Réinitialiser</a>
         {% endif %}
     </form>
 
@@ -80,12 +79,14 @@
                                 <td>{{ reservation.salarieId ? reservation.salarieId.prenom ~ ' ' ~ reservation.salarieId.nom : '—' }}</td>
                             {% endif %}
                             <td class="table-actions">
-                                <a class="text-action" href="{{ path('app_reservation_show', {id: reservation.id}) }}">Détails</a>
+                                {% if is_granted('RESERVATION_VIEW', reservation) %}
+                                    <a class="text-action" href="{{ path('app_reservation_show', {id: reservation.id}) }}">Détails</a>
+                                {% endif %}
                                 {% if is_granted('RESERVATION_EDIT', reservation) %}
                                     <a class="text-action" href="{{ path('app_reservation_edit', {id: reservation.id}) }}">Modifier</a>
                                 {% endif %}
                                 {% if is_granted('RESERVATION_DELETE', reservation) %}
-                                    <form action="{{ path('app_reservation_delete', {id: reservation.id}) }}" method="post">
+                                    <form action="{{ path('app_reservation_delete', {id: reservation.id}) }}" method="post" data-confirm-delete="Voulez-vous vraiment supprimer la réservation du {{ reservation.dateReservation|date('d/m/Y') }} pour le créneau {{ reservation.creneau }} ? Cette action est définitive.">
                                         <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ reservation.id) }}">
                                         <button class="text-action text-action--danger" type="submit">Supprimer</button>
                                     </form>

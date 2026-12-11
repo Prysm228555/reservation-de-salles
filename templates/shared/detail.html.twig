@@ -31,7 +31,7 @@
         {% if delete_route is defined and delete_route is not empty and delete_permission is defined and is_granted(delete_permission, record) %}
             <div class="detail-danger-zone">
                 <p>Cette action est définitive.</p>
-                <form action="{{ path(delete_route, {id: record_id}) }}" method="post">
+                <form action="{{ path(delete_route, {id: record_id}) }}" method="post" data-confirm-delete="Voulez-vous vraiment supprimer « {{ page_title }} » ? Cette action est définitive.">
                     <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ record_id) }}">
                     <button class="button button-danger" type="submit">Supprimer</button>
                 </form>

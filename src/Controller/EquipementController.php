@@ -12,11 +12,12 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
-#[Route('/equipements')]
-#[IsGranted('ROLE_SALARIE')]
+#[Route('/gestionnaire/equipements')]
+#[IsGranted('ROLE_ADMIN')]
 final class EquipementController extends AbstractController
 {
     #[Route('', name: 'app_equipement_index', methods: ['GET'])]
+    #[IsGranted('ROLE_GESTIONNAIRE')]
     public function index(Request $request, EquipementRepository $equipementRepository): Response
     {
         $search = trim($request->query->getString('q'));
@@ -52,6 +53,7 @@ final class EquipementController extends AbstractController
     }
 
     #[Route('/{id}', name: 'app_equipement_show', methods: ['GET'])]
+    #[IsGranted('ROLE_GESTIONNAIRE')]
     public function show(Equipement $equipement): Response
     {
         return $this->render('shared/detail.html.twig', [

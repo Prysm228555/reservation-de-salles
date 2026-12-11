@@ -33,9 +33,17 @@ class ReservationVoter extends Voter
             return false;
         }
 
-        if (in_array('ROLE_GESTIONNAIRE', $user->getRoles(), true)
-            || in_array('ROLE_ADMIN', $user->getRoles(), true)) {
+        $roles = $user->getRoles();
+        if (in_array('ROLE_ADMIN', $roles, true)) {
             return true;
+        }
+
+        if (in_array('ROLE_GESTIONNAIRE', $roles, true)) {
+            $siteId = $user->getSiteId()?->getId();
+
+            return $siteId !== null
+                && $subject->getSalleId()?->getSiteId()?->getId() === $siteId
+                && $subject->getSalarieId()?->getSiteId()?->getId() === $siteId;
         }
 
         return $subject->getSalarieId() === $user;

@@ -6,7 +6,7 @@
     <header class="page-title-row">
         <div class="page-heading">
             <p class="eyebrow">ESPACES</p>
-            <h1>Les salles</h1>
+            <h1>{{ filters.all ? 'Toutes les salles' : 'Salles de mon site' }}</h1>
             <p>Explorez les salles et leurs équipements.</p>
         </div>
         {% if is_granted('ROLE_GESTIONNAIRE') %}
@@ -21,15 +21,17 @@
             <label for="room-search">Rechercher</label>
             <input id="room-search" type="search" name="q" value="{{ filters.search }}" placeholder="Nom de salle ou de site">
         </div>
-        <div class="filter-field">
-            <label for="room-site">Site</label>
-            <select id="room-site" name="site">
-                <option value="">Tous les sites</option>
-                {% for site in sites %}
-                    <option value="{{ site.id }}" {% if filters.site == site.id %}selected{% endif %}>{{ site.nom }}</option>
-                {% endfor %}
-            </select>
-        </div>
+        {% if filters.all %}
+            <div class="filter-field">
+                <label for="room-site">Site</label>
+                <select id="room-site" name="site">
+                    <option value="">Tous les sites</option>
+                    {% for site in sites %}
+                        <option value="{{ site.id }}" {% if filters.site == site.id %}selected{% endif %}>{{ site.nom }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        {% endif %}
         <div class="filter-field">
             <label for="room-capacity">Capacité minimale</label>
             <input id="room-capacity" type="number" name="capacity" min="1" value="{{ filters.capacity }}">
@@ -45,7 +47,7 @@
         </div>
         <button class="button button-primary button-small" type="submit">Filtrer</button>
         {% if filters.search or filters.site or filters.capacity or filters.equipment %}
-            <a class="button button-outline button-small" href="{{ path('app_salle_index') }}">Réinitialiser</a>
+            <a class="button button-outline button-small" href="{{ path(filters.all ? 'app_gestionnaire_salles' : 'app_salle_index') }}">Réinitialiser</a>
         {% endif %}
     </form>
 
@@ -67,7 +69,7 @@
                                 {% if is_granted('ROLE_GESTIONNAIRE') %}
                                     <a class="text-action" href="{{ path('app_salle_edit', {id: salle.id}) }}">Modifier</a>
                                     {% if salle.reservations|length == 0 %}
-                                        <form action="{{ path('app_salle_delete', {id: salle.id}) }}" method="post">
+                                        <form action="{{ path('app_salle_delete', {id: salle.id}) }}" method="post" data-confirm-delete="Voulez-vous vraiment supprimer la salle « {{ salle.nom }} » ? Cette action est définitive.">
                                             <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ salle.id) }}">
                                             <button class="text-action text-action--danger" type="submit">Supprimer</button>
                                         </form>

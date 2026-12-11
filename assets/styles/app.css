@@ -137,6 +137,14 @@ input:focus-visible {
     gap: 11px;
 }
 
+.account-identity:hover .account-copy strong {
+    color: var(--accent);
+}
+
+.account-identity:focus-visible {
+    border-radius: 8px;
+}
+
 .avatar {
     display: grid;
     width: 40px;
@@ -706,7 +714,6 @@ input:focus-visible {
 }
 
 .button-primary {
-    width: 100%;
     margin-top: 3px;
     background: var(--accent);
     box-shadow: 0 7px 15px rgb(88 101 217 / 19%);
@@ -786,6 +793,69 @@ input:focus-visible {
     border-radius: var(--radius);
     background: var(--surface);
     box-shadow: 0 5px 18px rgb(34 47 79 / 3%);
+}
+
+.account-settings {
+    display: grid;
+    gap: 18px;
+    max-width: 860px;
+}
+
+.password-requirements {
+    display: grid;
+    gap: 5px;
+    margin: 0;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: #f7f8fc;
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.4;
+    list-style: none;
+}
+
+.password-requirements li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.password-requirements li span {
+    width: 14px;
+    color: #a4aabc;
+    text-align: center;
+}
+
+.password-requirements li span::before {
+    content: '○';
+}
+
+.password-requirements li.is-valid {
+    color: #28774e;
+}
+
+.password-requirements li.is-valid span::before {
+    content: '✓';
+}
+
+.password-requirements li.is-invalid {
+    color: #a83d43;
+}
+
+.password-status,
+.password-match-status {
+    margin: 8px 0 0;
+    font-size: 10px;
+}
+
+.password-status.is-success,
+.password-match-status.is-success {
+    color: #28774e;
+}
+
+.password-status.is-error,
+.password-match-status.is-error {
+    color: #a83d43;
 }
 
 .data-card-heading {
@@ -993,31 +1063,12 @@ input:focus-visible {
 
 .resource-card {
     display: flex;
-    min-height: 194px;
     flex-direction: column;
     align-items: flex-start;
 }
 
-.resource-card--compact {
-    min-height: 176px;
-}
-
-.resource-icon {
-    display: grid;
-    width: 40px;
-    height: 40px;
-    place-items: center;
-    border-radius: 12px;
-    background: var(--accent-soft);
-    color: var(--accent);
-}
-
-.resource-icon svg {
-    width: 21px;
-}
-
 .resource-card h2 {
-    margin: 16px 0 5px;
+    margin: 0 0 5px;
     color: var(--navy);
     font-family: Inter, 'Segoe UI', sans-serif;
     font-size: 15px;
@@ -1035,7 +1086,9 @@ input:focus-visible {
 
 .resource-card-actions {
     display: flex;
+    justify-content: space-between;
     gap: 12px;
+    width: 100%;
     margin-top: auto;
     padding-top: 18px;
 }

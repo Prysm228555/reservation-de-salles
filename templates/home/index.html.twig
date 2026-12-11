@@ -7,7 +7,7 @@
         <div>
             <p class="eyebrow">VOTRE ESPACE DE TRAVAIL</p>
             <h1>Bonjour, {{ app.user.prenom }}</h1>
-            <p>Bienvenue sur votre espace de réservation de salles. Retrouvez vos informations de compte et les services associés à votre profil.</p>
+            <p>Bienvenue sur votre espace de réservation de salles. Retrouvez vos informations de compte et les services associés à votre profil.</p>       
         </div>
         <div class="welcome-illustration" aria-hidden="true">
             <svg viewBox="0 0 72 72" fill="none">
@@ -27,7 +27,7 @@
                 <p>Vos cinq prochains créneaux confirmés</p>
             </div>
             <a class="text-action" href="{{ path('app_reservation_index') }}">
-                {{ is_granted('ROLE_GESTIONNAIRE') ? 'Toutes les réservations' : 'Toutes mes réservations' }} →
+                Réservations du site →
             </a>
         </div>
         <div class="table-scroll">

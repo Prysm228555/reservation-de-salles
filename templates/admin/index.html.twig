@@ -6,7 +6,7 @@
     <header class="page-heading">
         <p class="eyebrow">ESPACE ADMINISTRATEUR</p>
         <h1>Administration</h1>
-        <p>Gérez les comptes salariés et leurs autorisations.</p>
+        <p>Gérez les comptes salariés, les autorisations et l’historique des réservations.</p>
     </header>
 {% endblock %}
 
@@ -17,10 +17,10 @@
             <span class="dashboard-card-title">Comptes salariés</span>
             <span class="dashboard-card-link">Gérer les salariés et les rôles <span aria-hidden="true">→</span></span>
         </a>
-        <a class="dashboard-card" href="{{ path('app_gestionnaire_index') }}">
-            <span class="dashboard-card-count dashboard-card-count--icon" aria-hidden="true">↗</span>
-            <span class="dashboard-card-title">Gestion des ressources</span>
-            <span class="dashboard-card-link">Accéder aux outils de gestion <span aria-hidden="true">→</span></span>
+        <a class="dashboard-card" href="{{ path('app_admin_history') }}">
+            <span class="dashboard-card-count dashboard-card-count--icon" aria-hidden="true">↺</span>
+            <span class="dashboard-card-title">Historique</span>
+            <span class="dashboard-card-link">Consulter les actions sur les réservations <span aria-hidden="true">→</span></span>
         </a>
         <a class="dashboard-card" href="{{ path('app_admin_reservation_settings') }}">
             <span class="dashboard-card-count dashboard-card-count--icon" aria-hidden="true">⚙</span>
