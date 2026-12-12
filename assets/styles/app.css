@@ -181,6 +181,14 @@ input:focus-visible {
     display: flex;
 }
 
+.mobile-menu-button {
+    display: none;
+}
+
+.mobile-account-menu {
+    display: none;
+}
+
 .icon-button {
     display: grid;
     width: 39px;
@@ -1503,7 +1511,39 @@ div#salarie_password_help {
     }
 
     .topbar {
+        gap: 9px;
         padding: 0 18px;
+    }
+
+    .topbar-account {
+        margin-left: auto;
+    }
+
+    .topbar-account--signed {
+        display: none;
+    }
+
+    .topbar-account--public {
+        display: flex;
+    }
+
+    .mobile-menu-button {
+        display: grid;
+        order: 3;
+        width: 42px;
+        height: 42px;
+        flex: 0 0 42px;
+        place-items: center;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: #F2F5EA;
+        color: var(--navy);
+        cursor: pointer;
+    }
+
+    .mobile-menu-button svg {
+        width: 22px;
+        height: 22px;
     }
 
     .account-copy {
@@ -1515,25 +1555,90 @@ div#salarie_password_help {
     }
 
     .sidebar {
+        position: fixed;
+        z-index: 19;
+        display: block;
+        width: min(300px, calc(100vw - 48px));
         height: auto;
         min-height: 0;
         max-height: calc(100vh - var(--topbar-height));
-        overflow: hidden;
+        overflow-y: auto;
         top: var(--topbar-height);
+        right: 0;
+        transform: translateX(100%);
         padding: 12px 18px;
         border-right: 0;
         border-bottom: 1px solid var(--line);
+        border-left: 1px solid var(--line);
+        background: #F2F5EA;
+        box-shadow: -12px 18px 32px rgb(34 47 79 / 12%);
+        transition: transform 180ms ease;
+    }
+
+    .sidebar.is-open {
+        transform: translateX(0);
+    }
+
+    body.mobile-menu-open {
+        overflow: hidden;
+    }
+
+    body.mobile-menu-open::after {
+        position: fixed;
+        z-index: 18;
+        inset: var(--topbar-height) 0 0;
+        background: rgb(23 24 59 / 18%);
+        content: '';
     }
 
     .sidebar-nav {
-        flex-direction: row;
-        align-items: center;
-        overflow-x: auto;
-        overscroll-behavior-x: contain;
+        flex-direction: column;
+        align-items: stretch;
+        overflow-x: visible;
     }
 
     .sidebar-label {
         display: none;
+    }
+
+    .mobile-account-menu {
+        display: block;
+        margin-top: 18px;
+        padding-top: 12px;
+        border-top: 1px solid var(--line);
+    }
+
+    .mobile-account-menu .avatar {
+        width: 38px;
+        height: 38px;
+        flex: 0 0 38px;
+    }
+
+    .mobile-account-menu .nav-link > span:last-child {
+        display: flex;
+        min-width: 0;
+        flex-direction: column;
+    }
+
+    .mobile-account-menu .nav-link strong {
+        font-size: 12px;
+    }
+
+    .mobile-account-menu .nav-link small {
+        margin-top: 2px;
+        color: var(--muted);
+        font-size: 10px;
+    }
+
+    .mobile-logout-form {
+        margin-top: 8px;
+    }
+
+    .mobile-logout-button {
+        width: 100%;
+        border: 0;
+        background: transparent;
+        cursor: pointer;
     }
 
     .nav-link {
@@ -1581,6 +1686,90 @@ div#salarie_password_help {
     .landing-cta {
         align-items: flex-start;
         flex-direction: column;
+    }
+
+    .table-scroll {
+        overflow: visible;
+    }
+
+    .data-table,
+    .data-table tbody {
+        display: block;
+        width: 100%;
+    }
+
+    .data-table thead {
+        display: none;
+    }
+
+    .data-table tbody {
+        padding: 10px;
+    }
+
+    .data-table tbody tr {
+        display: grid;
+        gap: 0;
+        margin-bottom: 10px;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: #fff;
+    }
+
+    .data-table tbody tr:last-child {
+        margin-bottom: 0;
+    }
+
+    .data-table td {
+        display: grid;
+        min-width: 0;
+        grid-template-columns: minmax(92px, 42%) minmax(0, 1fr);
+        align-items: start;
+        gap: 10px;
+        padding: 11px 12px;
+        border-top: 1px solid #eee2e5;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    .data-table td:first-child {
+        border-top: 0;
+    }
+
+    .data-table td[data-label]::before {
+        content: attr(data-label);
+        color: var(--muted);
+        font-size: 9px;
+        font-weight: 800;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+    }
+
+    .data-table td.empty-cell {
+        display: block;
+        grid-template-columns: none;
+        text-align: center;
+    }
+
+    .data-table td.empty-cell::before {
+        content: none;
+    }
+
+    .data-table .table-actions {
+        display: flex;
+        grid-template-columns: none;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+    }
+
+    .data-table .table-actions::before {
+        content: none;
+    }
+
+    .data-table .table-actions form {
+        display: inline-flex;
+        margin: 0;
     }
 }
 
@@ -1635,6 +1824,8 @@ div#salarie_password_help {
 
     .page-footer {
         flex-direction: column;
+        align-items: center;
+        text-align: center;
         margin-top: auto;
     }
 

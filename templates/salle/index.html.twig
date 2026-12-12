@@ -60,11 +60,11 @@
                 <tbody>
                     {% for salle in salles %}
                         <tr>
-                            <td><a class="table-primary-link" href="{{ path('app_salle_show', {id: salle.id}) }}">{{ salle.nom }}</a></td>
-                            <td>{{ salle.siteId.nom }}</td>
-                            <td>{{ salle.etage }}</td>
-                            <td>{{ salle.capacite }} pers.</td>
-                            <td>{{ salle.equipements|length }}</td>
+                            <td data-label="Salle"><a class="table-primary-link" href="{{ path('app_salle_show', {id: salle.id}) }}">{{ salle.nom }}</a></td>
+                            <td data-label="Site">{{ salle.siteId.nom }}</td>
+                            <td data-label="Étage">{{ salle.etage }}</td>
+                            <td data-label="Capacité">{{ salle.capacite }} pers.</td>
+                            <td data-label="Équipements">{{ salle.equipements|length }}</td>
                             <td class="table-actions">
                                 {% if is_granted('ROLE_GESTIONNAIRE') %}
                                     <a class="text-action" href="{{ path('app_salle_edit', {id: salle.id}) }}">Modifier</a>
