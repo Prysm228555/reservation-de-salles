@@ -48,7 +48,9 @@ class SalleType extends AbstractType
                 'label' => 'Équipements',
                 'choice_label' => 'nom',
                 'multiple' => true,
+                'expanded' => true,
                 'required' => false,
+                'row_attr' => ['class' => 'equipment-field'],
             ])
         ;
     }
