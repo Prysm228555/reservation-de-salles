@@ -32,16 +32,16 @@
                 <tbody>
                     {% for reservation in pastReservations %}
                         <tr>
-                            <td>{{ reservation.dateReservation|date('d/m/Y') }}</td>
-                            <td>{{ reservation.creneau }}</td>
-                            <td>{{ reservation.salleId ? reservation.salleId.nom : '—' }}</td>
-                            <td>
+                            <td data-label="Date">{{ reservation.dateReservation|date('d/m/Y') }}</td>
+                            <td data-label="Créneau">{{ reservation.creneau }}</td>
+                            <td data-label="Salle">{{ reservation.salleId ? reservation.salleId.nom : '—' }}</td>
+                            <td data-label="Statut">
                                 <span class="status-pill status-pill--{{ reservation.statut|lower|replace({'é': 'e', 'è': 'e', ' ': '-'}) }}">
                                     {{ reservation.statut }}
                                 </span>
                             </td>
                             {% if is_granted('ROLE_GESTIONNAIRE') %}
-                                <td>{{ reservation.salarieId ? reservation.salarieId.prenom ~ ' ' ~ reservation.salarieId.nom : '—' }}</td>
+                                <td data-label="Salarié">{{ reservation.salarieId ? reservation.salarieId.prenom ~ ' ' ~ reservation.salarieId.nom : '—' }}</td>
                             {% endif %}
                         </tr>
                     {% else %}
@@ -71,8 +71,8 @@
                 <tbody>
                     {% for entry in historyEntries %}
                         <tr>
-                            <td>{{ entry.occurredAt|date('d/m/Y H:i') }}</td>
-                            <td>
+                            <td data-label="Date de l’action">{{ entry.occurredAt|date('d/m/Y H:i') }}</td>
+                            <td data-label="Action">
                                 {% set action_label = entry.action == 'created'
                                     ? 'Création'
                                     : entry.action == 'updated'
@@ -80,8 +80,8 @@
                                         : 'Suppression' %}
                                 <span class="action-pill action-pill--{{ entry.action }}">{{ action_label }}</span>
                             </td>
-                            <td>#{{ entry.reservationId }}</td>
-                            <td>
+                            <td data-label="Réservation">#{{ entry.reservationId }}</td>
+                            <td data-label="État">
                                 {{ entry.afterData.date|default('—') }} · {{ entry.afterData.slot|default('—') }}
                                 · {{ entry.afterData.room|default('—') }} · {{ entry.afterData.status|default('—') }}
                                 {% if entry.beforeData %}
@@ -89,8 +89,8 @@
                                         · {{ entry.beforeData.room|default('—') }} · {{ entry.beforeData.status|default('—') }}</small>
                                 {% endif %}
                             </td>
-                            {% if is_granted('ROLE_GESTIONNAIRE') %}<td>{{ entry.ownerName }}</td>{% endif %}
-                            <td>{{ entry.actorName }}</td>
+                            {% if is_granted('ROLE_GESTIONNAIRE') %}<td data-label="Salarié">{{ entry.ownerName }}</td>{% endif %}
+                            <td data-label="Effectuée par">{{ entry.actorName }}</td>
                         </tr>
                     {% else %}
                         <tr><td class="empty-cell" colspan="{{ is_granted('ROLE_GESTIONNAIRE') ? 6 : 5 }}">Aucune action enregistrée.</td></tr>

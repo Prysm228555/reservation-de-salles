@@ -60,17 +60,17 @@
                 <tbody>
                     {% for salarie in salaries %}
                         <tr>
-                            <td><a class="table-primary-link" href="{{ path('app_salarie_admin_show', {id: salarie.id}) }}">{{ salarie.prenom }} {{ salarie.nom }}</a></td>
-                            <td>{{ salarie.email }}</td>
-                            <td>
+                            <td data-label="Salarié"><a class="table-primary-link" href="{{ path('app_salarie_admin_show', {id: salarie.id}) }}">{{ salarie.prenom }} {{ salarie.nom }}</a></td>
+                            <td data-label="E-mail">{{ salarie.email }}</td>
+                            <td data-label="Rôle">
                                 <span class="role-pill role-pill--table role-pill--{{ salarie.role|lower|replace({'role_': ''}) }}">
                                     {% if salarie.role == 'ROLE_ADMIN' %}Administrateur
                                     {% elseif salarie.role == 'ROLE_GESTIONNAIRE' %}Gestionnaire
                                     {% else %}Salarié{% endif %}
                                 </span>
                             </td>
-                            <td>{{ salarie.siteId.nom }}</td>
-                            <td><span class="status-pill status-pill--{{ salarie.actif ? 'active' : 'inactive' }}">{{ salarie.actif ? 'Actif' : 'Inactif' }}</span></td>
+                            <td data-label="Site">{{ salarie.siteId.nom }}</td>
+                            <td data-label="Compte"><span class="status-pill status-pill--{{ salarie.actif ? 'active' : 'inactive' }}">{{ salarie.actif ? 'Actif' : 'Inactif' }}</span></td>
                             <td class="table-actions">
                                 <a class="text-action" href="{{ path('app_salarie_admin_edit', {id: salarie.id}) }}">Modifier</a>
                                 {% if app.user.id != salarie.id %}

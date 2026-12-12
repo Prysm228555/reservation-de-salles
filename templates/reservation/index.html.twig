@@ -71,16 +71,16 @@
                 <tbody>
                     {% for reservation in reservations %}
                         <tr>
-                            <td>{{ reservation.dateReservation|date('d/m/Y') }}</td>
-                            <td>{{ reservation.creneau }}</td>
-                            <td>{{ reservation.salleId ? reservation.salleId.nom : '—' }}</td>
-                            <td>
+                            <td data-label="Date">{{ reservation.dateReservation|date('d/m/Y') }}</td>
+                            <td data-label="Créneau">{{ reservation.creneau }}</td>
+                            <td data-label="Salle">{{ reservation.salleId ? reservation.salleId.nom : '—' }}</td>
+                            <td data-label="Statut">
                                 <span class="status-pill status-pill--{{ reservation.statut|lower|replace({'é': 'e', 'è': 'e', ' ': '-'}) }}">
                                     {{ reservation.statut }}
                                 </span>
                             </td>
                             {% if is_granted('ROLE_GESTIONNAIRE') %}
-                                <td>{{ reservation.salarieId ? reservation.salarieId.prenom ~ ' ' ~ reservation.salarieId.nom : '—' }}</td>
+                                <td data-label="Salarié">{{ reservation.salarieId ? reservation.salarieId.prenom ~ ' ' ~ reservation.salarieId.nom : '—' }}</td>
                             {% endif %}
                             <td class="table-actions">
                                 {% if is_granted('RESERVATION_VIEW', reservation) %}

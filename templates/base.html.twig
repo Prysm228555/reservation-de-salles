@@ -33,11 +33,10 @@
                     </span>
                     <span class="brand-copy">
                         <strong>Réserva</strong>
-                        <small>ESPACES &amp; SALLES</small>
                     </span>
                 </a>
 
-                <div class="topbar-account">
+                <div class="topbar-account{% if app.user %} topbar-account--signed{% else %} topbar-account--public{% endif %}">
                     {% if app.user %}
                         <a class="account-identity" href="{{ path('app_account_profile') }}" aria-label="Ouvrir mon espace compte" title="Mon compte">
                             <span class="avatar" aria-hidden="true">{{ app.user.prenom|first|upper }}{{ app.user.nom|first|upper }}</span>
@@ -66,11 +65,18 @@
                         <a class="button button-outline button-small" href="{{ path('app_login') }}">Connexion</a>
                     {% endif %}
                 </div>
+                {% if app.user %}
+                    <button class="mobile-menu-button" type="button" aria-label="Ouvrir le menu" aria-controls="mobile-sidebar" aria-expanded="false">
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                    </button>
+                {% endif %}
             </header>
 
             <div class="workspace{% if app.user %} workspace--signed-in{% endif %}">
                 {% if app.user %}
-                    <aside class="sidebar">
+                    <aside class="sidebar" id="mobile-sidebar">
                         <nav class="sidebar-nav" aria-label="Navigation principale">
                             <span class="sidebar-label">ESPACE PERSONNEL</span>
                             <a class="nav-link{% if app.request.attributes.get('_route') == 'app_home' %} is-active{% endif %}"
@@ -131,6 +137,35 @@
                                     <span>Administration</span>
                                 </a>
                             {% endif %}
+                            <div class="mobile-account-menu">
+                                <span class="sidebar-label sidebar-label--spaced">MON COMPTE</span>
+                                <a class="nav-link{% if app.request.attributes.get('_route') starts with 'app_account_' %} is-active{% endif %}"
+                                   href="{{ path('app_account_profile') }}"
+                                   {% if app.request.attributes.get('_route') starts with 'app_account_' %}aria-current="page"{% endif %}>
+                                    <span class="avatar" aria-hidden="true">{{ app.user.prenom|first|upper }}{{ app.user.nom|first|upper }}</span>
+                                    <span>
+                                        <strong>{{ app.user.prenom }} {{ app.user.nom }}</strong>
+                                        <small>
+                                            {% if is_granted('ROLE_ADMIN') %}
+                                                Administrateur
+                                            {% elseif is_granted('ROLE_GESTIONNAIRE') %}
+                                                Gestionnaire
+                                            {% else %}
+                                                Salarié
+                                            {% endif %}
+                                        </small>
+                                    </span>
+                                </a>
+                                <form class="mobile-logout-form" action="{{ path('app_logout') }}" method="post">
+                                    <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">
+                                    <button class="nav-link mobile-logout-button" type="submit">
+                                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                            <path d="M10 17l5-5-5-5M15 12H3m9-7h6a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                                        </svg>
+                                        <span>Se déconnecter</span>
+                                    </button>
+                                </form>
+                            </div>
                         </nav>
                     </aside>
                 {% endif %}
