@@ -63,7 +63,7 @@ Le système de réservation repose sur des créneaux d'une demi-journée.
 | Mercredi | ✅ | ✅ |
 | Jeudi | ✅ | ✅ |
 | Vendredi | ✅ | ✅ |
-| Samedi | ✅ | ❌ |
+| Samedi | ❌ | ❌ |
 | Dimanche | ❌ | ❌ |
 
 Des règles de gestion empêchent :
@@ -115,7 +115,7 @@ Les salariés peuvent réserver une salle sur l'ensemble des sites, sans restric
 
 ## Modèle de données
 
-La base de données repose sur six entités principales.
+La base de données repose sur huit entités.
 
 | Entité | Description |
 |---|---|
@@ -125,6 +125,8 @@ La base de données repose sur six entités principales.
 | `Equipement` | Référentiel des équipements disponibles |
 | `Reservation` | Réservations effectuées par les salariés |
 | `SalleEquipement` | Association entre les salles et les équipements |
+| `ReservationHistory` | Historique des créations, modifications et suppressions de réservations |
+| `ReservationSettings` | Paramètres globaux des jours autorisés pour les réservations |
 
 ### Relations principales
 
@@ -136,6 +138,8 @@ La base de données repose sur six entités principales.
 - Un équipement peut être associé à plusieurs salles.
 - Une salle peut faire l'objet de plusieurs réservations.
 - Un salarié peut effectuer plusieurs réservations.
+- Une réservation peut être conservée dans plusieurs entrées d'historique lors de ses modifications.
+- Les paramètres de réservation constituent une configuration globale unique.
 
 ### Diagramme conceptuel (MCD)
 
@@ -143,10 +147,11 @@ La base de données repose sur six entités principales.
 erDiagram
     SITE ||--|{ SALLE : possede
     SITE ||--o{ SALARIE : rattache
-    SALLE ||--o{ RESERVATION : concerne
-    SALARIE ||--o{ RESERVATION : effectue
+    SALLE o|--o{ RESERVATION : concerne
+    SALARIE o|--o{ RESERVATION : effectue
     SALLE ||--o{ SALLE_EQUIPEMENT : dispose
     EQUIPEMENT ||--o{ SALLE_EQUIPEMENT : equipe
+    RESERVATION ||--o{ RESERVATION_HISTORY : conserve
 
     SITE {
         int id PK
@@ -190,6 +195,24 @@ erDiagram
         int salle_id FK
         int salarie_id FK
     }
+
+    RESERVATION_HISTORY {
+        int id PK
+        int reservation_id
+        int owner_id FK
+        string owner_name
+        int actor_id FK
+        string actor_name
+        string action
+        json before_data
+        json after_data
+        datetime occurred_at
+    }
+
+    RESERVATION_SETTINGS {
+        smallint id PK
+        json allowed_days
+    }
 ```
 
 ---
@@ -230,7 +253,7 @@ reservation-de-salles/
 ├── config/                 # Configuration de l'application
 │   ├── packages/            # Configuration des bundles
 │   └── routes/              # Définition des routes
-
+│
 ├── docker/                 # Configuration des conteneurs Docker
 │   ├── nginx/               # Configuration du serveur web Nginx
 │   └── php/                 # Configuration PHP
@@ -239,18 +262,37 @@ reservation-de-salles/
 ├── public/                 # Répertoire accessible depuis le navigateur
 ├── src/                    # Code source de l'application
 │   ├── Controller/          # Contrôleurs
+│   ├── DataFixtures/        # Jeux de données de développement
 │   ├── Entity/              # Entités Doctrine
-│   └── Repository/          # Requêtes et repositories Doctrine
+│   ├── Form/                # Types de formulaires Symfony
+│   ├── Repository/          # Requêtes et repositories Doctrine
+│   ├── Security/            # Voters, authentification et contrôle des accès
+│   └── Service/             # Services métier
 │
 ├── templates/              # Templates Twig
-├── tests/                  # Tests automatisés
-├── translations/           # Fichiers de traduction
-├── var/                    # Fichiers générés par Symfony
-│   ├── cache/               # Cache de l'application
-│   ├── log/                 # Journaux de l'application
-│   └── share/               # Données partagées
+│   ├── account/             # Profil et mot de passe
+│   ├── admin/               # Tableau de bord administrateur
+│   ├── bundles/             # Surcharge des templates des bundles
+│   │   └── TwigBundle/      # Templates du TwigBundle
+│   │       └── Exception/   # Pages personnalisées 403, 404, 500
+│   │
+│   ├── equipement/          # Gestion des équipements
+│   ├── home/                # Accueil public et tableau de bord salarié
+│   ├── management/          # Tableau de bord gestionnaire
+│   ├── reservation/         # Réservations et historique
+│   ├── salarie_admin/       # Administration des salariés
+│   ├── salle/               # Gestion des salles
+│   ├── security/            # Authentification
+│   ├── shared/              # Formulaires, détails et pages d'erreur
+│   └── site/                # Gestion des sites
 │
-├── vendor/                 # Dépendances installées par Composer
+├── tests/                  # Tests automatisés PHPUnit
+│   ├── Controller/          # Tests fonctionnels des contrôleurs
+│   ├── Form/                # Tests des formulaires
+│   ├── Security/            # Tests des accès et de la sécurité
+│   └── Service/             # Tests des services métier
+│
+├── translations/           # Fichiers de traduction
 │
 ├── .env                    # Variables d'environnement par défaut de l'application
 ├── .env.dev                # Variables d'environnement spécifiques à l'environnement de développement
@@ -271,17 +313,194 @@ reservation-de-salles/
 
 ---
 
-## Documentation
+## Installation sur un serveur avec Docker
 
-La documentation technique du projet comprendra normalement :
+### Prérequis
 
-- Cahier des charges.
-- Modèle conceptuel des données (MCD).
-- Modèle physique des données (MPD).
-- Analyse du modèle objet.
-- Description des règles de gestion.
-- Documentation des entités Doctrine.
-- Documentation des contrôleurs et templates Twig.
+- Git.
+- Docker Engine.
+- Docker Compose v2 (`docker compose`).
+- Les ports HTTP/HTTPS disponibles sur le serveur.
+- Un nom de domaine ou une adresse IP pour accéder à l'application.
+
+Les commandes suivantes utilisent un serveur Linux avec un utilisateur disposant des droits Docker.
+
+### 1. Cloner le projet
+
+```bash
+git clone https://github.com/Prysm228555/reservation-de-salles.git
+cd reservation-de-salles
+```
+
+### 2. Configurer les variables de production
+
+Ne modifiez pas les secrets directement dans `.env`, qui est versionné.
+Créez un fichier `.env.prod.local` à la racine du projet :
+
+```bash
+touch .env.prod.local
+chmod 600 .env.prod.local
+nano .env.prod.local
+```
+
+Ajoutez-y les valeurs suivantes :
+
+```dotenv
+APP_ENV=prod
+APP_DEBUG=0
+APP_SECRET=remplacer_par_une_chaine_longue_et_aleatoire
+DEFAULT_URI=https://reservation.example.fr
+
+MYSQL_DATABASE=reservation_salles
+MYSQL_USER=reservation_user
+MYSQL_PASSWORD=remplacer_par_un_mot_de_passe_securise
+MYSQL_ROOT_PASSWORD=remplacer_par_un_mot_de_passe_root_securise
+
+MAILER_DSN=null://null
+```
+
+Générez par exemple l'`APP_SECRET` avec :
+
+```bash
+openssl rand -hex 32
+```
+
+Pour MySQL, le conteneur construit automatiquement `DATABASE_URL` à partir de `MYSQL_DATABASE`, `MYSQL_USER` et `MYSQL_PASSWORD`. N'ajoutez pas `DATABASE_URL` avec des identifiants PostgreSQL par défaut dans cette configuration Docker.
+
+Remplacez `https://reservation.example.fr` par l'URL publique réelle du serveur. Si aucune redirection HTTPS n'est encore configurée, utilisez temporairement `http://adresse-ip:8080`.
+
+### 3. Adapter les domaines et le port
+
+Par défaut, Docker publie l'application sur le port `8080`.
+
+Dans `docker/nginx/default.conf`, remplacez éventuellement :
+
+```nginx
+server_name localhost;
+```
+
+par :
+
+```nginx
+server_name reservation.example.fr;
+```
+
+Pour publier directement sur HTTP sur le port 80, modifiez dans `compose.yaml` :
+
+```yaml
+ports:
+  - "80:80"
+```
+
+Pour HTTPS, conservez de préférence un serveur reverse proxy devant Docker (Nginx, Apache ou Traefik) et faites lui servir les certificats TLS.
+
+### 4. Construire et démarrer les conteneurs
+
+Utilisez `-f compose.yaml` afin d'exclure les services de développement de `compose.override.yaml` :
+
+```bash
+docker compose -f compose.yaml --env-file .env.prod.local up -d --build
+docker compose -f compose.yaml --env-file .env.prod.local ps
+```
+
+Attendez que le service `database` soit marqué comme sain avant de poursuivre.
+
+### 5. Installer les dépendances PHP
+
+```bash
+docker compose -f compose.yaml --env-file .env.prod.local exec php composer install --classmap-authoritative --optimize-autoloader
+```
+
+Cette installation complète inclut temporairement les dépendances de développement, dont `doctrine/doctrine-fixtures-bundle`.
+
+### 6. Préparer Symfony en production
+
+Dans le conteneur PHP :
+
+```bash
+docker compose -f compose.yaml --env-file .env.prod.local exec php php bin/console doctrine:migrations:migrate --no-interaction
+```
+
+Sur une installation totalement neuve, chargez les données initiales avant de retirer les dépendances de développement :
+
+```bash
+docker compose -f compose.yaml --env-file .env.prod.local exec \
+  -e APP_ENV=dev \
+  -e APP_DEBUG=1 \
+  php php bin/console doctrine:fixtures:load --no-interaction
+```
+
+Cette commande s'exécute avec les bundles de développement actifs afin d'enregistrer `DoctrineFixturesBundle`. Elle purge les tables gérées par Doctrine avant d'insérer les jeux de données.
+
+⚠️ Ne lancez pas cette commande sur une base contenant des données à conserver.
+
+Une fois les fixtures chargées, retirez les dépendances de développement :
+
+```bash
+docker compose -f compose.yaml --env-file .env.prod.local exec php composer install --no-dev --classmap-authoritative --optimize-autoloader
+docker compose -f compose.yaml --env-file .env.prod.local exec php php bin/console cache:clear --env=prod --no-debug
+docker compose -f compose.yaml --env-file .env.prod.local exec php php bin/console cache:warmup --env=prod --no-debug
+docker compose -f compose.yaml --env-file .env.prod.local exec php php bin/console asset-map:compile --env=prod --no-debug
+docker compose -f compose.yaml --env-file .env.prod.local exec php php bin/console assets:install public
+```
+
+La compilation des assets est requise pour les ressources CSS et JavaScript utilisées par AssetMapper.
+
+Pour recharger les fixtures sur une installation existante :
+
+```bash
+docker compose -f compose.yaml --env-file .env.prod.local exec php composer install --classmap-authoritative --optimize-autoloader
+docker compose -f compose.yaml --env-file .env.prod.local exec \
+  -e APP_ENV=dev \
+  -e APP_DEBUG=1 \
+  php php bin/console doctrine:fixtures:load --no-interaction
+docker compose -f compose.yaml --env-file .env.prod.local exec php composer install --no-dev --classmap-authoritative --optimize-autoloader
+docker compose -f compose.yaml --env-file .env.prod.local exec php php bin/console cache:clear --env=prod --no-debug
+```
+
+### 7. Vérifier l'installation
+
+Avec le port 8080 par défaut :
+
+```text
+http://adresse-ip-du-serveur:8080
+```
+
+Après configuration du domaine et de HTTPS :
+
+```text
+https://reservation.example.fr
+```
+
+Consultez les journaux Symfony et Docker en cas d'erreur :
+
+```bash
+docker compose -f compose.yaml --env-file .env.prod.local logs --tail=100 nginx
+docker compose -f compose.yaml --env-file .env.prod.local logs --tail=100 php
+docker compose -f compose.yaml --env-file .env.prod.local exec php tail -n 100 var/log/prod.log
+```
+
+### 8. Mettre à jour le serveur
+
+```bash
+git pull --ff-only
+docker compose -f compose.yaml --env-file .env.prod.local up -d --build
+docker compose -f compose.yaml --env-file .env.prod.local exec php composer install --no-dev --classmap-authoritative --optimize-autoloader
+docker compose -f compose.yaml --env-file .env.prod.local exec php php bin/console doctrine:migrations:migrate --no-interaction
+docker compose -f compose.yaml --env-file .env.prod.local exec php php bin/console cache:clear --env=prod --no-debug
+docker compose -f compose.yaml --env-file .env.prod.local exec php php bin/console cache:warmup --env=prod --no-debug
+docker compose -f compose.yaml --env-file .env.prod.local exec php php bin/console asset-map:compile
+docker compose -f compose.yaml --env-file .env.prod.local exec php php bin/console assets:install public
+```
+
+Sauvegardez régulièrement le volume Docker MySQL et, avant toute mise à jour majeure, exportez la base :
+
+```bash
+docker compose -f compose.yaml --env-file .env.prod.local exec database \
+  mysqldump -u reservation_user -p reservation_salles > sauvegarde.sql
+```
+
+Saisissez le mot de passe MySQL défini dans `MYSQL_PASSWORD` lorsque `mysqldump` le demande.
 
 ---
 
@@ -316,13 +535,3 @@ La seule condition est de conserver la notice de copyright et le texte de la lic
 Consultez le fichier [`LICENSE`](LICENSE) pour obtenir le texte complet de la licence.
 
 Copyright (c) 2026 - Prysm228555
-
----
-
-<p align="center">
-  <strong>Développé avec 💜 par un humain.</strong>
-  <br/>
-  Ce README est la seule partie du projet réalisé à l'aide d'une IA générative.
-  <br/>
-  Ces IA ont également été utilisé à des fin d'information.
-</p>
