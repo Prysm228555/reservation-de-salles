@@ -63,7 +63,7 @@ Le système de réservation repose sur des créneaux d'une demi-journée.
 | Mercredi | ✅ | ✅ |
 | Jeudi | ✅ | ✅ |
 | Vendredi | ✅ | ✅ |
-| Samedi | ✅ | ❌ |
+| Samedi | ❌ | ❌ |
 | Dimanche | ❌ | ❌ |
 
 Des règles de gestion empêchent :
@@ -313,6 +313,197 @@ reservation-de-salles/
 
 ---
 
+## Installation sur un serveur avec Docker
+
+### Prérequis
+
+- Git.
+- Docker Engine.
+- Docker Compose v2 (`docker compose`).
+- Les ports HTTP/HTTPS disponibles sur le serveur.
+- Un nom de domaine ou une adresse IP pour accéder à l'application.
+
+Les commandes suivantes utilisent un serveur Linux avec un utilisateur disposant des droits Docker.
+
+### 1. Cloner le projet
+
+```bash
+git clone https://github.com/Prysm228555/reservation-de-salles.git
+cd reservation-de-salles
+```
+
+### 2. Configurer les variables de production
+
+Ne modifiez pas les secrets directement dans `.env`, qui est versionné.
+Créez un fichier `.env.prod.local` à la racine du projet :
+
+```bash
+touch .env.prod.local
+chmod 600 .env.prod.local
+nano .env.prod.local
+```
+
+Ajoutez-y les valeurs suivantes :
+
+```dotenv
+APP_ENV=prod
+APP_DEBUG=0
+APP_SECRET=remplacer_par_une_chaine_longue_et_aleatoire
+DEFAULT_URI=https://reservation.example.fr
+
+MYSQL_DATABASE=reservation_salles
+MYSQL_USER=reservation_user
+MYSQL_PASSWORD=remplacer_par_un_mot_de_passe_securise
+MYSQL_ROOT_PASSWORD=remplacer_par_un_mot_de_passe_root_securise
+
+MAILER_DSN=null://null
+```
+
+Générez par exemple l'`APP_SECRET` avec :
+
+```bash
+openssl rand -hex 32
+```
+
+Pour MySQL, le conteneur construit automatiquement `DATABASE_URL` à partir de `MYSQL_DATABASE`, `MYSQL_USER` et `MYSQL_PASSWORD`. N'ajoutez pas `DATABASE_URL` avec des identifiants PostgreSQL par défaut dans cette configuration Docker.
+
+Remplacez `https://reservation.example.fr` par l'URL publique réelle du serveur. Si aucune redirection HTTPS n'est encore configurée, utilisez temporairement `http://adresse-ip:8080`.
+
+### 3. Adapter les domaines et le port
+
+Par défaut, Docker publie l'application sur le port `8080`.
+
+Dans `docker/nginx/default.conf`, remplacez éventuellement :
+
+```nginx
+server_name localhost;
+```
+
+par :
+
+```nginx
+server_name reservation.example.fr;
+```
+
+Pour publier directement sur HTTP sur le port 80, modifiez dans `compose.yaml` :
+
+```yaml
+ports:
+  - "80:80"
+```
+
+Pour HTTPS, conservez de préférence un serveur reverse proxy devant Docker (Nginx, Apache ou Traefik) et faites lui servir les certificats TLS.
+
+### 4. Construire et démarrer les conteneurs
+
+Utilisez `-f compose.yaml` afin d'exclure les services de développement de `compose.override.yaml` :
+
+```bash
+docker compose -f compose.yaml --env-file .env.prod.local up -d --build
+docker compose -f compose.yaml --env-file .env.prod.local ps
+```
+
+Attendez que le service `database` soit marqué comme sain avant de poursuivre.
+
+### 5. Installer les dépendances PHP
+
+```bash
+docker compose -f compose.yaml --env-file .env.prod.local exec php composer install --classmap-authoritative --optimize-autoloader
+```
+
+Cette installation complète inclut temporairement les dépendances de développement, dont `doctrine/doctrine-fixtures-bundle`.
+
+### 6. Préparer Symfony en production
+
+Dans le conteneur PHP :
+
+```bash
+docker compose -f compose.yaml --env-file .env.prod.local exec php php bin/console doctrine:migrations:migrate --no-interaction
+```
+
+Sur une installation totalement neuve, chargez les données initiales avant de retirer les dépendances de développement :
+
+```bash
+docker compose -f compose.yaml --env-file .env.prod.local exec \
+  -e APP_ENV=dev \
+  -e APP_DEBUG=1 \
+  php php bin/console doctrine:fixtures:load --no-interaction
+```
+
+Cette commande s'exécute avec les bundles de développement actifs afin d'enregistrer `DoctrineFixturesBundle`. Elle purge les tables gérées par Doctrine avant d'insérer les jeux de données.
+
+⚠️ Ne lancez pas cette commande sur une base contenant des données à conserver.
+
+Une fois les fixtures chargées, retirez les dépendances de développement :
+
+```bash
+docker compose -f compose.yaml --env-file .env.prod.local exec php composer install --no-dev --classmap-authoritative --optimize-autoloader
+docker compose -f compose.yaml --env-file .env.prod.local exec php php bin/console cache:clear --env=prod --no-debug
+docker compose -f compose.yaml --env-file .env.prod.local exec php php bin/console cache:warmup --env=prod --no-debug
+docker compose -f compose.yaml --env-file .env.prod.local exec php php bin/console asset-map:compile --env=prod --no-debug
+docker compose -f compose.yaml --env-file .env.prod.local exec php php bin/console assets:install public
+```
+
+La compilation des assets est requise pour les ressources CSS et JavaScript utilisées par AssetMapper.
+
+Pour recharger les fixtures sur une installation existante :
+
+```bash
+docker compose -f compose.yaml --env-file .env.prod.local exec php composer install --classmap-authoritative --optimize-autoloader
+docker compose -f compose.yaml --env-file .env.prod.local exec \
+  -e APP_ENV=dev \
+  -e APP_DEBUG=1 \
+  php php bin/console doctrine:fixtures:load --no-interaction
+docker compose -f compose.yaml --env-file .env.prod.local exec php composer install --no-dev --classmap-authoritative --optimize-autoloader
+docker compose -f compose.yaml --env-file .env.prod.local exec php php bin/console cache:clear --env=prod --no-debug
+```
+
+### 7. Vérifier l'installation
+
+Avec le port 8080 par défaut :
+
+```text
+http://adresse-ip-du-serveur:8080
+```
+
+Après configuration du domaine et de HTTPS :
+
+```text
+https://reservation.example.fr
+```
+
+Consultez les journaux Symfony et Docker en cas d'erreur :
+
+```bash
+docker compose -f compose.yaml --env-file .env.prod.local logs --tail=100 nginx
+docker compose -f compose.yaml --env-file .env.prod.local logs --tail=100 php
+docker compose -f compose.yaml --env-file .env.prod.local exec php tail -n 100 var/log/prod.log
+```
+
+### 8. Mettre à jour le serveur
+
+```bash
+git pull --ff-only
+docker compose -f compose.yaml --env-file .env.prod.local up -d --build
+docker compose -f compose.yaml --env-file .env.prod.local exec php composer install --no-dev --classmap-authoritative --optimize-autoloader
+docker compose -f compose.yaml --env-file .env.prod.local exec php php bin/console doctrine:migrations:migrate --no-interaction
+docker compose -f compose.yaml --env-file .env.prod.local exec php php bin/console cache:clear --env=prod --no-debug
+docker compose -f compose.yaml --env-file .env.prod.local exec php php bin/console cache:warmup --env=prod --no-debug
+docker compose -f compose.yaml --env-file .env.prod.local exec php php bin/console asset-map:compile
+docker compose -f compose.yaml --env-file .env.prod.local exec php php bin/console assets:install public
+```
+
+Sauvegardez régulièrement le volume Docker MySQL et, avant toute mise à jour majeure, exportez la base :
+
+```bash
+docker compose -f compose.yaml --env-file .env.prod.local exec database \
+  mysqldump -u reservation_user -p reservation_salles > sauvegarde.sql
+```
+
+Saisissez le mot de passe MySQL défini dans `MYSQL_PASSWORD` lorsque `mysqldump` le demande.
+
+---
+
 ## Contexte pédagogique
 
 Ce projet est réalisé dans le cadre du **BTS SIO**, spécialité **Solutions Logicielles et Applications Métiers (SLAM)**.
@@ -344,13 +535,3 @@ La seule condition est de conserver la notice de copyright et le texte de la lic
 Consultez le fichier [`LICENSE`](LICENSE) pour obtenir le texte complet de la licence.
 
 Copyright (c) 2026 - Prysm228555
-
----
-
-<p align="center">
-  <strong>Développé avec 💜 par un humain.</strong>
-  <br/>
-  Ce README est la seule partie du projet réalisé à l'aide d'une IA générative.
-  <br/>
-  Ces IA ont également été utilisé à des fin d'information.
-</p>

@@ -15,7 +15,9 @@ services:
 
     environment:
       APP_ENV: ${APP_ENV:-dev}
+      APP_DEBUG: ${APP_DEBUG:-0}
       APP_SECRET: ${APP_SECRET:-dev-secret-change-me}
+      DEFAULT_URI: ${DEFAULT_URI:-http://localhost:8080}
 
       DATABASE_URL: "mysql://${MYSQL_USER:-reservation_user}:${MYSQL_PASSWORD:-reservation_password}@database:3306/${MYSQL_DATABASE:-reservation_salles}?serverVersion=8.4.0&charset=utf8mb4"
 
