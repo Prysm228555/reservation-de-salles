@@ -1,0 +1,33 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ page_title }} | Réserva{% endblock %}
+
+{% block page_header %}
+    <header class="page-heading">
+        <p class="eyebrow">GESTION</p>
+        <h1>{{ page_title }}</h1>
+        <p>{{ page_description }}</p>
+    </header>
+{% endblock %}
+
+{% block body %}
+    {% set form_attributes = {class: 'entity-form'} %}
+    {% if availability_url is defined %}
+        {% set form_attributes = form_attributes|merge({'data-reservation-availability-url': availability_url}) %}
+    {% endif %}
+
+    <section class="content-card">
+        {{ form_start(form, {attr: form_attributes}) }}
+            <div class="form-fields">
+                {{ form_widget(form) }}
+                {% if availability_url is defined %}
+                    <p class="reservation-availability" data-reservation-availability-message role="status" aria-live="polite"></p>
+                {% endif %}
+            </div>
+            <div class="form-actions">
+                <a class="button button-outline" href="{{ path(back_route) }}">Annuler</a>
+                <button class="button button-primary" type="submit">Enregistrer</button>
+            </div>
+        {{ form_end(form) }}
+    </section>
+{% endblock %}

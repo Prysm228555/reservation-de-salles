@@ -1,0 +1,111 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Réservations | Réserva{% endblock %}
+
+{% block page_header %}
+    <header class="page-title-row">
+        <div class="page-heading">
+            <p class="eyebrow">{{ filters.all ? 'ESPACE GESTIONNAIRE' : 'ESPACE PERSONNEL' }}</p>
+            <h1>{{ filters.all ? 'Toutes les réservations' : 'Réservations de mon site' }}</h1>
+            <p>{{ filters.all ? 'Consultez les réservations de tous les sites.' : 'Consultez les réservations des salles de votre site.' }}</p>
+        </div>
+        <div class="page-actions">
+            <a class="button button-primary" href="{{ path('app_reservation_new') }}">Nouvelle réservation</a>
+        </div>
+    </header>
+{% endblock %}
+
+{% block body %}
+    <form class="filter-bar" method="get">
+        <div class="filter-field filter-field--wide">
+            <label for="reservation-search">Rechercher</label>
+            <input id="reservation-search" type="search" name="q" value="{{ filters.search }}" placeholder="Salle ou salarié">
+        </div>
+        <div class="filter-field">
+            <label for="reservation-room">Salle</label>
+            <select id="reservation-room" name="room">
+                <option value="">Toutes les salles</option>
+                {% for salle in salles %}
+                    <option value="{{ salle.id }}" {% if filters.room == salle.id %}selected{% endif %}>{{ salle.nom }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="filter-field">
+            <label for="reservation-status">Statut</label>
+            <select id="reservation-status" name="status">
+                <option value="">Tous les statuts</option>
+                <option value="Confirmée" {% if filters.status == 'Confirmée' %}selected{% endif %}>Confirmée</option>
+                <option value="Annulée" {% if filters.status == 'Annulée' %}selected{% endif %}>Annulée</option>
+                <option value="Terminée" {% if filters.status == 'Terminée' %}selected{% endif %}>Terminée</option>
+            </select>
+        </div>
+        <div class="filter-field">
+            <label for="reservation-date">Date</label>
+            <input id="reservation-date" type="date" name="date" value="{{ filters.date }}">
+        </div>
+        <button class="button button-primary button-small" type="submit">Filtrer</button>
+        {% if filters.search or filters.room or filters.status or filters.date %}
+            <a class="button button-outline button-small" href="{{ path(filters.all ? 'app_gestionnaire_reservations' : 'app_reservation_index') }}">Réinitialiser</a>
+        {% endif %}
+    </form>
+
+    <section class="data-card">
+        <div class="data-card-heading">
+            <div>
+                <h2>Réservations</h2>
+                <p>{{ reservations|length }} résultat{{ reservations|length > 1 ? 's' : '' }}</p>
+            </div>
+        </div>
+        <div class="table-scroll">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Créneau</th>
+                        <th>Salle</th>
+                        <th>Statut</th>
+                        {% if is_granted('ROLE_GESTIONNAIRE') %}<th>Salarié</th>{% endif %}
+                        <th><span class="visually-hidden">Actions</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for reservation in reservations %}
+                        <tr>
+                            <td>{{ reservation.dateReservation|date('d/m/Y') }}</td>
+                            <td>{{ reservation.creneau }}</td>
+                            <td>{{ reservation.salleId ? reservation.salleId.nom : '—' }}</td>
+                            <td>
+                                <span class="status-pill status-pill--{{ reservation.statut|lower|replace({'é': 'e', 'è': 'e', ' ': '-'}) }}">
+                                    {{ reservation.statut }}
+                                </span>
+                            </td>
+                            {% if is_granted('ROLE_GESTIONNAIRE') %}
+                                <td>{{ reservation.salarieId ? reservation.salarieId.prenom ~ ' ' ~ reservation.salarieId.nom : '—' }}</td>
+                            {% endif %}
+                            <td class="table-actions">
+                                {% if is_granted('RESERVATION_VIEW', reservation) %}
+                                    <a class="text-action" href="{{ path('app_reservation_show', {id: reservation.id}) }}">Détails</a>
+                                {% endif %}
+                                {% if is_granted('RESERVATION_EDIT', reservation) %}
+                                    <a class="text-action" href="{{ path('app_reservation_edit', {id: reservation.id}) }}">Modifier</a>
+                                {% endif %}
+                                {% if is_granted('RESERVATION_DELETE', reservation) %}
+                                    <form action="{{ path('app_reservation_delete', {id: reservation.id}) }}" method="post" data-confirm-delete="Voulez-vous vraiment supprimer la réservation du {{ reservation.dateReservation|date('d/m/Y') }} pour le créneau {{ reservation.creneau }} ? Cette action est définitive.">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ reservation.id) }}">
+                                        <button class="text-action text-action--danger" type="submit">Supprimer</button>
+                                    </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td class="empty-cell" colspan="{{ is_granted('ROLE_GESTIONNAIRE') ? 6 : 5 }}">
+                                Aucune réservation pour le moment.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+{% endblock %}

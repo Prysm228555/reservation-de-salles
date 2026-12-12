@@ -16,6 +16,21 @@ class SiteRepository extends ServiceEntityRepository
         parent::__construct($registry, Site::class);
     }
 
+    /** @return Site[] */
+    public function search(?string $search = null): array
+    {
+        $qb = $this->createQueryBuilder('site')
+            ->orderBy('site.nom', 'ASC');
+
+        $search = trim((string) $search);
+        if ($search !== '') {
+            $qb->andWhere('LOWER(site.nom) LIKE LOWER(:search)')
+                ->setParameter('search', '%'.$search.'%');
+        }
+
+        return $qb->getQuery()->getResult();
+    }
+
 //    /**
 //     * @return Site[] Returns an array of Site objects
 //     */

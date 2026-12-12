@@ -1,26 +1,43 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Connexion{% endblock %}
+{% block title %}Connexion | Réserva{% endblock %}
 
 {% block body %}
-    <main>
-        <h1>Connexion</h1>
+    <section class="auth-card">
+        <div class="auth-card-header">
+            <span class="auth-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M3.5 20V8.5L12 3l8.5 5.5V20H3.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                    <path d="M8.5 20v-7h7v7M6.5 10.5h.01M12 10.5h.01M17.5 10.5h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M2.5 20.5h19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+            </span>
+            <h1>Ravi de vous revoir</h1>
+            <p>Connectez-vous pour accéder à votre espace de réservation.</p>
+        </div>
 
         {% if error %}
-            <p role="alert">{{ error.messageKey|trans(error.messageData, 'security') }}</p>
+            <p class="auth-error" role="alert">Connexion impossible. Vérifiez votre adresse e-mail et votre mot de passe.</p>
         {% endif %}
 
-        <form action="{{ path('app_login') }}" method="post">
-            <div>
+        <form class="auth-form" action="{{ path('app_login') }}" method="post">
+            <div class="form-field">
                 <label for="email">Adresse e-mail</label>
-                <input type="email" id="email" name="email" value="{{ last_username }}" required autofocus>
+                <input type="email" id="email" name="email" value="{{ last_username }}" placeholder="nom@entreprise.fr" autocomplete="username" required autofocus>
             </div>
-            <div>
+            <div class="form-field">
                 <label for="password">Mot de passe</label>
-                <input type="password" id="password" name="password" required>
+                <input type="password" id="password" name="password" placeholder="Votre mot de passe" autocomplete="current-password" required>
             </div>
             <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
-            <button type="submit">Se connecter</button>
+            <button class="button button-primary" type="submit">
+                <span>Se connecter</span>
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </button>
         </form>
-    </main>
+
+        <p class="auth-note">L'accès à cet espace est réservé aux salariés autorisés.</p>
+    </section>
 {% endblock %}

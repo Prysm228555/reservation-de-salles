@@ -1,0 +1,59 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Espace compte | Réserva{% endblock %}
+
+{% block page_header %}
+    <header class="page-heading">
+        <p class="eyebrow">ESPACE PERSONNEL</p>
+        <h1>Mon compte</h1>
+        <p>Consultez et mettez à jour vos informations personnelles.</p>
+    </header>
+{% endblock %}
+
+{% block body %}
+    <div class="account-settings">
+        <section class="content-card">
+            <div class="data-card-heading">
+                <div>
+                    <h2>Informations personnelles</h2>
+                    <p>Ces informations sont associées à votre compte.</p>
+                </div>
+            </div>
+            {{ form_start(profile_form, {attr: {class: 'entity-form'}}) }}
+                <div class="form-fields">{{ form_widget(profile_form) }}</div>
+                <div class="form-actions">
+                    <button class="button button-primary" type="submit">Enregistrer le profil</button>
+                </div>
+            {{ form_end(profile_form) }}
+        </section>
+
+        <section class="content-card">
+            <div class="data-card-heading">
+                <div>
+                    <h2>Mot de passe</h2>
+                    <p>Confirmez votre mot de passe actuel pour le remplacer.</p>
+                </div>
+            </div>
+            {{ form_start(password_form, {attr: {class: 'entity-form', 'data-password-change-form': ''}}) }}
+                <div class="form-fields">
+                    {{ form_row(password_form.currentPassword) }}
+                    {{ form_row(password_form.newPassword.first) }}
+                    {{ form_row(password_form.newPassword.second) }}
+                </div>
+                {{ form_errors(password_form.newPassword) }}
+                <ul class="password-requirements" aria-label="Conditions du nouveau mot de passe">
+                    <li data-password-rule="length"><span aria-hidden="true"></span>12 caractères minimum</li>
+                    <li data-password-rule="uppercase"><span aria-hidden="true"></span>Au moins une majuscule</li>
+                    <li data-password-rule="lowercase"><span aria-hidden="true"></span>Au moins une minuscule</li>
+                    <li data-password-rule="digit"><span aria-hidden="true"></span>Au moins un chiffre</li>
+                    <li data-password-rule="special"><span aria-hidden="true"></span>Au moins un caractère spécial</li>
+                </ul>
+                <p class="password-status" data-password-status role="status" aria-live="polite"></p>
+                <p class="password-match-status" data-password-match-status role="status" aria-live="polite"></p>
+                <div class="form-actions">
+                    <button class="button button-primary" type="submit">Modifier le mot de passe</button>
+                </div>
+            {{ form_end(password_form) }}
+        </section>
+    </div>
+{% endblock %}

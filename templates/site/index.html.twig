@@ -1,0 +1,60 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Sites | Réserva{% endblock %}
+
+{% block page_header %}
+    <header class="page-title-row">
+        <div class="page-heading">
+            <p class="eyebrow">ESPACES</p>
+            <h1>Les sites</h1>
+            <p>Retrouvez les implantations de votre organisation.</p>
+        </div>
+        {% if is_granted('ROLE_ADMIN') %}
+            <a class="button button-primary" href="{{ path('app_site_new') }}">Ajouter un site</a>
+        {% endif %}
+    </header>
+{% endblock %}
+
+{% block body %}
+    <form class="filter-bar" method="get">
+        <div class="filter-field filter-field--wide">
+            <label for="site-search">Rechercher un site</label>
+            <input id="site-search" type="search" name="q" value="{{ search }}" placeholder="Nom du site">
+        </div>
+        <button class="button button-primary button-small" type="submit">Filtrer</button>
+        {% if search %}
+            <a class="button button-outline button-small" href="{{ path('app_site_index') }}">Réinitialiser</a>
+        {% endif %}
+    </form>
+
+    <section class="resource-grid">
+        {% for site in sites %}
+            {% set can_view_details = is_granted('ROLE_GESTIONNAIRE') or (app.user.siteId and app.user.siteId.id == site.id) %}
+            <article class="resource-card">
+                <h2>
+                    {% if can_view_details %}
+                        <a href="{{ path('app_site_show', {id: site.id}) }}">{{ site.nom }}</a>
+                    {% else %}
+                        {{ site.nom }}
+                    {% endif %}
+                </h2>
+                <p>{{ site.salles|length }} salle{{ site.salles|length > 1 ? 's' : '' }} · {{ site.salaries|length }} salarié{{ site.salaries|length > 1 ? 's' : '' }}</p>
+                <div class="resource-card-actions">
+                    {% if is_granted('ROLE_ADMIN') %}
+                        <a class="text-action" href="{{ path('app_site_edit', {id: site.id}) }}">Modifier</a>
+                        {% if site.salles|length == 0 and site.salaries|length == 0 %}
+                            <form action="{{ path('app_site_delete', {id: site.id}) }}" method="post" data-confirm-delete="Voulez-vous vraiment supprimer le site « {{ site.nom }} » ? Cette action est définitive.">
+                                <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ site.id) }}">
+                                <button class="text-action text-action--danger" type="submit">Supprimer</button>
+                            </form>
+                        {% endif %}
+                    {% elseif can_view_details %}
+                        <a class="text-action" href="{{ path('app_site_show', {id: site.id}) }}">Détails</a>
+                    {% endif %}
+                </div>
+            </article>
+        {% else %}
+            <p class="empty-state">Aucun site enregistré.</p>
+        {% endfor %}
+    </section>
+{% endblock %}

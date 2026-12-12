@@ -1,0 +1,31 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Administration | Réserva{% endblock %}
+
+{% block page_header %}
+    <header class="page-heading">
+        <p class="eyebrow">ESPACE ADMINISTRATEUR</p>
+        <h1>Administration</h1>
+        <p>Gérez les comptes salariés, les autorisations et l’historique des réservations.</p>
+    </header>
+{% endblock %}
+
+{% block body %}
+    <section class="dashboard-grid dashboard-grid--admin">
+        <a class="dashboard-card" href="{{ path('app_salarie_admin_index') }}">
+            <span class="dashboard-card-count">{{ salarie_count }}</span>
+            <span class="dashboard-card-title">Comptes salariés</span>
+            <span class="dashboard-card-link">Gérer les salariés et les rôles <span aria-hidden="true">→</span></span>
+        </a>
+        <a class="dashboard-card" href="{{ path('app_admin_history') }}">
+            <span class="dashboard-card-count dashboard-card-count--icon" aria-hidden="true">↺</span>
+            <span class="dashboard-card-title">Historique</span>
+            <span class="dashboard-card-link">Consulter les actions sur les réservations <span aria-hidden="true">→</span></span>
+        </a>
+        <a class="dashboard-card" href="{{ path('app_admin_reservation_settings') }}">
+            <span class="dashboard-card-count dashboard-card-count--icon" aria-hidden="true">⚙</span>
+            <span class="dashboard-card-title">Jours autorisés</span>
+            <span class="dashboard-card-link">Configurer les jours de réservation <span aria-hidden="true">→</span></span>
+        </a>
+    </section>
+{% endblock %}
