@@ -110,36 +110,64 @@ class AppFixtures extends Fixture
             $this->addReference('salarie-'.$index, $salarie);
         }
 
-        $reservationSlots = [
-            ['2026-11-23', 'Matin', 'Terminée'],
-            ['2026-11-23', 'Après-midi', 'Terminée'],
-            ['2026-11-24', 'Matin', 'Terminée'],
-            ['2026-11-25', 'Après-midi', 'Annulée'],
-            ['2026-11-28', 'Matin', 'Terminée'],
-            ['2026-12-01', 'Matin', 'Confirmée'],
-            ['2026-12-01', 'Après-midi', 'Confirmée'],
-            ['2026-12-02', 'Matin', 'Confirmée'],
-            ['2026-12-03', 'Après-midi', 'Confirmée'],
-            ['2026-12-04', 'Matin', 'Confirmée'],
-            ['2026-12-05', 'Matin', 'Confirmée'],
-            ['2026-12-07', 'Matin', 'Confirmée'],
-            ['2026-12-07', 'Après-midi', 'Confirmée'],
-            ['2026-12-08', 'Matin', 'Confirmée'],
-            ['2026-12-09', 'Après-midi', 'Confirmée'],
-            ['2026-12-10', 'Matin', 'Confirmée'],
-            ['2026-12-11', 'Après-midi', 'Confirmée'],
-            ['2026-12-12', 'Matin', 'Confirmée'],
-            ['2026-12-14', 'Matin', 'Confirmée'],
-            ['2026-12-15', 'Après-midi', 'Confirmée'],
+        $reservationSlots = [];
+        $periods = [
+            '2026-11-23',
+            '2026-11-24',
+            '2026-11-25',
+            '2026-11-26',
+            '2026-11-27',
+            '2026-11-30',
+            '2026-12-01',
+            '2026-12-02',
+            '2026-12-03',
+            '2026-12-04',
+            '2026-12-07',
+            '2026-12-08',
+            '2026-12-09',
+            '2026-12-10',
+            '2026-12-11',
+            '2026-12-14',
+            '2026-12-15',
+            '2026-12-16',
+            '2026-12-17',
+            '2026-12-18',
+            '2026-12-21',
+            '2026-12-22',
+            '2026-12-23',
+            '2026-12-24',
+            '2026-12-28',
+            '2026-12-29',
+            '2026-12-30',
+            '2026-12-31',
         ];
 
-        foreach ($reservationSlots as $index => [$date, $creneau, $statut]) {
+        foreach ($periods as $dayIndex => $date) {
+            $reservationCount = $dayIndex < 15 ? 3 : 2;
+            $isPast = $date < '2026-12-12';
+
+            foreach (['Matin', 'Après-midi'] as $slotIndex => $creneau) {
+                $roomCount = $reservationCount === 3 && $slotIndex === 1 ? 2 : $reservationCount;
+                for ($reservationIndex = 0; $reservationIndex < $roomCount; ++$reservationIndex) {
+                    $roomIndex = ($dayIndex * 5 + $slotIndex * 7 + $reservationIndex * 3) % count($rooms);
+                    $employeeIndex = ($dayIndex * 3 + $slotIndex * 5 + $reservationIndex * 2) % count($salaries);
+
+                    $status = $isPast
+                        ? ((($dayIndex + $reservationIndex) % 7 === 0) ? 'Annulée' : 'Terminée')
+                        : ((($dayIndex + $reservationIndex) % 9 === 0) ? 'Annulée' : 'Confirmée');
+
+                    $reservationSlots[] = [$date, $creneau, $status, $roomIndex, $employeeIndex];
+                }
+            }
+        }
+
+        foreach ($reservationSlots as [$date, $creneau, $statut, $roomIndex, $employeeIndex]) {
             $reservation = (new Reservation())
                 ->setDateReservation(new \DateTime($date))
                 ->setCreneau($creneau)
                 ->setStatut($statut)
-                ->setSalleId($rooms[($index * 2) % count($rooms)])
-                ->setSalarieId($salaries[$index % count($salaries)]);
+                ->setSalleId($rooms[$roomIndex])
+                ->setSalarieId($salaries[$employeeIndex]);
 
             $manager->persist($reservation);
         }
