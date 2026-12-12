@@ -230,7 +230,7 @@ reservation-de-salles/
 ├── config/                 # Configuration de l'application
 │   ├── packages/            # Configuration des bundles
 │   └── routes/              # Définition des routes
-
+│
 ├── docker/                 # Configuration des conteneurs Docker
 │   ├── nginx/               # Configuration du serveur web Nginx
 │   └── php/                 # Configuration PHP
@@ -239,18 +239,37 @@ reservation-de-salles/
 ├── public/                 # Répertoire accessible depuis le navigateur
 ├── src/                    # Code source de l'application
 │   ├── Controller/          # Contrôleurs
+│   ├── DataFixtures/        # Jeux de données de développement
 │   ├── Entity/              # Entités Doctrine
-│   └── Repository/          # Requêtes et repositories Doctrine
+│   ├── Form/                # Types de formulaires Symfony
+│   ├── Repository/          # Requêtes et repositories Doctrine
+│   ├── Security/            # Voters, authentification et contrôle des accès
+│   └── Service/             # Services métier
 │
 ├── templates/              # Templates Twig
-├── tests/                  # Tests automatisés
-├── translations/           # Fichiers de traduction
-├── var/                    # Fichiers générés par Symfony
-│   ├── cache/               # Cache de l'application
-│   ├── log/                 # Journaux de l'application
-│   └── share/               # Données partagées
+│   ├── account/             # Profil et mot de passe
+│   ├── admin/               # Tableau de bord administrateur
+│   ├── bundles/             # Surcharge des templates des bundles
+│   │   └── TwigBundle/      # Templates du TwigBundle
+│   │       └── Exception/   # Pages personnalisées 403, 404, 500
+│   │
+│   ├── equipement/          # Gestion des équipements
+│   ├── home/                # Accueil public et tableau de bord salarié
+│   ├── management/          # Tableau de bord gestionnaire
+│   ├── reservation/         # Réservations et historique
+│   ├── salarie_admin/       # Administration des salariés
+│   ├── salle/               # Gestion des salles
+│   ├── security/            # Authentification
+│   ├── shared/              # Formulaires, détails et pages d'erreur
+│   └── site/                # Gestion des sites
 │
-├── vendor/                 # Dépendances installées par Composer
+├── tests/                  # Tests automatisés PHPUnit
+│   ├── Controller/          # Tests fonctionnels des contrôleurs
+│   ├── Form/                # Tests des formulaires
+│   ├── Security/            # Tests des accès et de la sécurité
+│   └── Service/             # Tests des services métier
+│
+├── translations/           # Fichiers de traduction
 │
 ├── .env                    # Variables d'environnement par défaut de l'application
 ├── .env.dev                # Variables d'environnement spécifiques à l'environnement de développement
@@ -268,20 +287,6 @@ reservation-de-salles/
 ```
 
 *Cette arborescence pourra évoluer au cours du développement.*
-
----
-
-## Documentation
-
-La documentation technique du projet comprendra normalement :
-
-- Cahier des charges.
-- Modèle conceptuel des données (MCD).
-- Modèle physique des données (MPD).
-- Analyse du modèle objet.
-- Description des règles de gestion.
-- Documentation des entités Doctrine.
-- Documentation des contrôleurs et templates Twig.
 
 ---
 
