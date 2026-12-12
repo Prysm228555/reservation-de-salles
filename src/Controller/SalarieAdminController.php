@@ -73,12 +73,19 @@ final class SalarieAdminController extends AbstractController
     #[Route('/{id}', name: 'app_salarie_admin_show', methods: ['GET'])]
     public function show(Salarie $salarie): Response
     {
+        $currentUser = $this->getUser();
+        $isOwnAccount = $currentUser instanceof Salarie
+            && $currentUser->getId() !== null
+            && $currentUser->getId() === $salarie->getId();
+
         return $this->render('shared/detail.html.twig', [
             'page_title' => $salarie->getPrenom().' '.$salarie->getNom(),
             'back_route' => 'app_salarie_admin_index',
             'edit_route' => 'app_salarie_admin_edit',
             'edit_permission' => 'ROLE_ADMIN',
-            'delete_route' => $salarie->getReservations()->count() === 0 ? 'app_salarie_admin_delete' : null,
+            'delete_route' => !$isOwnAccount
+                ? 'app_salarie_admin_delete'
+                : null,
             'delete_permission' => 'ROLE_ADMIN',
             'record' => $salarie,
             'record_id' => $salarie->getId(),
@@ -120,21 +127,23 @@ final class SalarieAdminController extends AbstractController
     #[Route('/{id}', name: 'app_salarie_admin_delete', methods: ['POST'])]
     public function delete(Request $request, Salarie $salarie, EntityManagerInterface $entityManager): Response
     {
-        if (!$this->isCsrfTokenValid('delete'.$salarie->getId(), $request->getPayload()->getString('_token'))) {
-            return $this->redirectToRoute('app_salarie_admin_index');
-        }
-
         $currentUser = $this->getUser();
-        if ($currentUser instanceof Salarie && $currentUser->getId() === $salarie->getId()) {
+        if (
+            $currentUser instanceof Salarie
+            && $currentUser->getId() !== null
+            && $currentUser->getId() === $salarie->getId()
+        ) {
             $this->addFlash('error', 'Vous ne pouvez pas supprimer votre propre compte.');
 
             return $this->redirectToRoute('app_salarie_admin_index');
         }
 
-        if ($salarie->getReservations()->count() > 0) {
-            $this->addFlash('error', 'Ce salarié ne peut pas être supprimé car il possède des réservations.');
-
+        if (!$this->isCsrfTokenValid('delete'.$salarie->getId(), $request->getPayload()->getString('_token'))) {
             return $this->redirectToRoute('app_salarie_admin_index');
+        }
+
+        foreach ($salarie->getReservations()->toArray() as $reservation) {
+            $salarie->removeReservation($reservation);
         }
 
         $entityManager->remove($salarie);

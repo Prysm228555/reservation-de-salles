@@ -38,7 +38,7 @@ class SalarieType extends AbstractType
                 'label' => 'Mot de passe',
                 'mapped' => false,
                 'required' => !$options['is_edit'],
-                'help' => $options['is_edit'] ? 'Laissez vide pour conserver le mot de passe actuel.' : null,
+                'help' => $options['is_edit'] ? 'Laisser vide pour conserver le mot de passe actuel.' : null,
                 'constraints' => $options['is_edit'] ? [] : [new NotBlank()],
             ])
             ->add('role', ChoiceType::class, [

@@ -45,7 +45,7 @@
                         <tr>
                             <td>
                                 {% if reservation.dateReservation|date('Y-m-d') == 'now'|date('Y-m-d') %}
-                                    <span class="status-pill">Aujourd’hui</span>
+                                    <span class="status-pill status-pill--today">Aujourd’hui</span>
                                 {% endif %}
                                 {{ reservation.dateReservation|date('d/m/Y') }}
                             </td>

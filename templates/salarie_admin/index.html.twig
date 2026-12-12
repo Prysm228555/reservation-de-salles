@@ -63,17 +63,17 @@
                             <td><a class="table-primary-link" href="{{ path('app_salarie_admin_show', {id: salarie.id}) }}">{{ salarie.prenom }} {{ salarie.nom }}</a></td>
                             <td>{{ salarie.email }}</td>
                             <td>
-                                <span class="role-pill role-pill--table">
+                                <span class="role-pill role-pill--table role-pill--{{ salarie.role|lower|replace({'role_': ''}) }}">
                                     {% if salarie.role == 'ROLE_ADMIN' %}Administrateur
                                     {% elseif salarie.role == 'ROLE_GESTIONNAIRE' %}Gestionnaire
                                     {% else %}Salarié{% endif %}
                                 </span>
                             </td>
                             <td>{{ salarie.siteId.nom }}</td>
-                            <td><span class="status-pill{% if not salarie.actif %} status-pill--inactive{% endif %}">{{ salarie.actif ? 'Actif' : 'Inactif' }}</span></td>
+                            <td><span class="status-pill status-pill--{{ salarie.actif ? 'active' : 'inactive' }}">{{ salarie.actif ? 'Actif' : 'Inactif' }}</span></td>
                             <td class="table-actions">
                                 <a class="text-action" href="{{ path('app_salarie_admin_edit', {id: salarie.id}) }}">Modifier</a>
-                                {% if salarie.reservations|length == 0 and app.user.id != salarie.id %}
+                                {% if app.user.id != salarie.id %}
                                     <form action="{{ path('app_salarie_admin_delete', {id: salarie.id}) }}" method="post" data-confirm-delete="Voulez-vous vraiment supprimer le compte de {{ salarie.prenom }} {{ salarie.nom }} ? Cette action est définitive.">
                                         <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ salarie.id) }}">
                                         <button class="text-action text-action--danger" type="submit">Supprimer</button>

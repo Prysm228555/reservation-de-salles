@@ -653,6 +653,21 @@ input:focus-visible {
     white-space: nowrap;
 }
 
+.role-pill--admin {
+    background: #A11692;
+    color: #F2F5EA;
+}
+
+.role-pill--gestionnaire {
+    background: #FF4F79;
+    color: #17183B;
+}
+
+.role-pill--salarie {
+    background: #FFB49A;
+    color: #17183B;
+}
+
 .auth-card {
     width: min(100%, 440px);
     margin: 18px auto;
@@ -708,7 +723,7 @@ input:focus-visible {
 .form-field {
     display: flex;
     flex-direction: column;
-    gap: 7px;
+    gap: 9px;
 }
 
 .form-field label {
@@ -738,6 +753,11 @@ input:focus-visible {
     background: #F2F5EA;
     box-shadow: 0 0 0 3px rgb(255 79 121 / 12%);
     outline: 0;
+}
+
+div#salarie_password_help {
+    margin-top: 2px;
+    font-size: 12px;
 }
 
 .button {
@@ -1057,15 +1077,57 @@ input:focus-visible {
     display: inline-block;
     padding: 5px 9px;
     border-radius: 999px;
-    background: #eef7f1;
-    color: #348157;
+    background: #FFB49A;
+    color: #17183B;
     font-size: 10px;
     font-weight: 700;
 }
 
+.status-pill--confirmee,
+.status-pill--active,
+.status-pill--today {
+    background: #FF4F79;
+    color: #17183B;
+}
+
+.status-pill--annulee,
 .status-pill--inactive {
-    background: #f1f2f5;
-    color: #737c8f;
+    background: #FFB49A;
+    color: #17183B;
+}
+
+.status-pill--terminee {
+    background: #17183B;
+    color: #F2F5EA;
+}
+
+.status-pill--inactive {
+    background: #F2F5EA;
+    color: #A11692;
+    border: 1px solid #A11692;
+}
+
+.action-pill {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.action-pill--created {
+    background: #FF4F79;
+    color: #17183B;
+}
+
+.action-pill--updated {
+    background: #FFB49A;
+    color: #17183B;
+}
+
+.action-pill--deleted {
+    background: #A11692;
+    color: #F2F5EA;
 }
 
 .role-pill--table {
@@ -1254,11 +1316,13 @@ input:focus-visible {
 .form-fields {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 18px 20px;
+    row-gap: 24px;
+    column-gap: 20px;
 }
 
 .form-fields > div {
     min-width: 0;
+    margin-top: 5px;
 }
 
 .reservation-availability {
@@ -1277,6 +1341,7 @@ input:focus-visible {
 
 .entity-form label {
     display: block;
+    margin-top: 10px;
     margin-bottom: 7px;
     color: #17183B;
     font-size: 12px;
@@ -1327,7 +1392,17 @@ input:focus-visible {
     display: block;
     margin-top: 5px;
     color: var(--muted);
-    font-size: 10px;
+    font-size: 9px;
+    line-height: 1.45;
+}
+
+.entity-form .form-help,
+.form-help {
+    display: block;
+    margin-top: 5px;
+    color: var(--muted);
+    font-size: 9px;
+    line-height: 1.45;
 }
 
 .form-actions {

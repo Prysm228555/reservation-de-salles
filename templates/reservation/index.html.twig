@@ -74,7 +74,11 @@
                             <td>{{ reservation.dateReservation|date('d/m/Y') }}</td>
                             <td>{{ reservation.creneau }}</td>
                             <td>{{ reservation.salleId ? reservation.salleId.nom : '—' }}</td>
-                            <td><span class="status-pill">{{ reservation.statut }}</span></td>
+                            <td>
+                                <span class="status-pill status-pill--{{ reservation.statut|lower|replace({'é': 'e', 'è': 'e', ' ': '-'}) }}">
+                                    {{ reservation.statut }}
+                                </span>
+                            </td>
                             {% if is_granted('ROLE_GESTIONNAIRE') %}
                                 <td>{{ reservation.salarieId ? reservation.salarieId.prenom ~ ' ' ~ reservation.salarieId.nom : '—' }}</td>
                             {% endif %}

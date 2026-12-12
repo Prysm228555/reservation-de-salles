@@ -23,7 +23,25 @@
             {% for row in rows %}
                 <div class="detail-row">
                     <dt>{{ row.label }}</dt>
-                    <dd>{{ row.value is not empty ? row.value : '—' }}</dd>
+                    <dd>
+                        {% if row.label == 'Statut' or row.label == 'Statut du compte' %}
+                            {% set tag_class = row.value == 'Confirmée' or row.value == 'Actif'
+                                ? 'status-pill--confirmee status-pill--active'
+                                : row.value == 'Annulée' or row.value == 'Inactif'
+                                    ? 'status-pill--annulee status-pill--inactive'
+                                    : 'status-pill--terminee' %}
+                            <span class="status-pill {{ tag_class }}">{{ row.value is not empty ? row.value : '—' }}</span>
+                        {% elseif row.label == 'Rôle' %}
+                            {% set role_class = row.value == 'Administrateur'
+                                ? 'role-pill--admin'
+                                : row.value == 'Gestionnaire'
+                                    ? 'role-pill--gestionnaire'
+                                    : 'role-pill--salarie' %}
+                            <span class="role-pill role-pill--table {{ role_class }}">{{ row.value is not empty ? row.value : '—' }}</span>
+                        {% else %}
+                            {{ row.value is not empty ? row.value : '—' }}
+                        {% endif %}
+                    </dd>
                 </div>
             {% endfor %}
         </dl>
