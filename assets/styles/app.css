@@ -1325,6 +1325,34 @@ div#salarie_password_help {
     margin-top: 5px;
 }
 
+.form-fields > .equipment-field {
+    grid-column: 1 / -1;
+}
+
+.choice-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 8px;
+}
+
+.choice-option {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 36px;
+}
+
+.choice-option input[type='checkbox'] {
+    width: 18px;
+    height: 18px;
+    min-height: 18px;
+    margin: 0;
+}
+
+.choice-option label {
+    margin: 0;
+}
+
 .reservation-availability {
     grid-column: 1 / -1;
     margin: 0;
@@ -1373,6 +1401,32 @@ div#salarie_password_help {
 
 .entity-form .form-check label {
     display: inline;
+}
+
+.entity-form input[type='checkbox'] {
+    width: 18px;
+    height: 18px;
+    min-height: 18px;
+    margin: 0;
+    padding: 0;
+    accent-color: var(--accent);
+}
+
+.entity-form .form-check {
+    display: grid;
+    grid-template-columns: 18px 1fr;
+    gap: 4px;
+    align-items: center;
+    min-height: 36px;
+    padding: 7px 10px;
+    border: 1px solid #e0c4ca;
+    border-radius: 9px;
+    background: #F2F5EA;
+}
+
+.entity-form .form-check label {
+    margin: 0;
+    cursor: pointer;
 }
 
 .entity-form input:focus,
