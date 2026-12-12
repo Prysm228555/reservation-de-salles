@@ -7,10 +7,9 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Projet-BTS%20SIO-7C3AED" alt="BTS SIO">
   <img src="https://img.shields.io/badge/PHP-Symfony-000000?logo=symfony" alt="Symfony">
   <img src="https://img.shields.io/badge/Database-MySQL-4479A1?logoColor=white" alt="MySQL">
-  <img src="https://img.shields.io/badge/Status-In%20Development-orange" alt="En développement">
+  <img src="https://img.shields.io/badge/Status-Finished-green" alt="En développement">
 </p>
 
 ---
@@ -313,6 +312,91 @@ reservation-de-salles/
 
 ---
 
+## Comptes et accès
+
+### Comptes de démonstration
+
+Les fixtures sont facultatives : l'application peut être installée sans elles.
+
+Si vous chargez les fixtures, tous les comptes suivants sont actifs. Tous utilisent le mot de passe `password`.
+
+| Nom | Adresse e-mail | Rôle |
+|---|---|---|
+| Élodie Martin | `elodie.martin@example.fr` | Administrateur |
+| Lucas Dubois | `lucas.dubois@example.fr` | Gestionnaire |
+| Camille Bernard | `camille.bernard@example.fr` | Salarié |
+| Thomas Petit | `thomas.petit@example.fr` | Salarié |
+| Julie Robert | `julie.robert@example.fr` | Salarié |
+| Nicolas Richard | `nicolas.richard@example.fr` | Salarié |
+| Sophie Durand | `sophie.durand@example.fr` | Salarié |
+| Antoine Leroy | `antoine.leroy@example.fr` | Salarié |
+| Laura Moreau | `laura.moreau@example.fr` | Salarié |
+| Maxime Simon | `maxime.simon@example.fr` | Salarié |
+| Emma Laurent | `emma.laurent@example.fr` | Salarié |
+| Hugo Lefèvre | `hugo.lefevre@example.fr` | Salarié |
+| Manon Michel | `manon.michel@example.fr` | Salarié |
+| Julien Garcia | `julien.garcia@example.fr` | Salarié |
+| Chloé David | `chloe.david@example.fr` | Salarié |
+| Arthur Bertrand | `arthur.bertrand@example.fr` | Salarié |
+
+### Créer le premier compte administrateur sans fixtures
+
+Cette procédure est destinée aux installations dans lesquelles les fixtures ne sont pas chargées. Elle crée un site puis un premier compte `ROLE_ADMIN`, qui permet ensuite de créer les autres comptes depuis l'interface d'administration.
+
+Remplacez les trois valeurs à configurer dans la première commande :
+
+- l'adresse e-mail ;
+- le mot de passe ;
+- le nom du site.
+
+Depuis la racine du projet :
+
+**1. Définir les informations du compte**
+
+```bash
+ADMIN_EMAIL="admin@example.fr"
+ADMIN_PASSWORD="remplacer-par-un-mot-de-passe-fort"
+SITE_NAME="nom-du-site"
+```
+
+**2. Créer le site**
+
+```bash
+docker compose -f compose.yaml --env-file .env.prod.local exec php \
+  php bin/console doctrine:query:sql \
+  "INSERT INTO site (nom) VALUES ('${SITE_NAME}')"
+```
+
+**3. Générer le mot de passe chiffré**
+
+```bash
+ADMIN_HASH=$(docker compose -f compose.yaml --env-file .env.prod.local exec -T \
+  -e ADMIN_PASSWORD="${ADMIN_PASSWORD}" \
+  php php -r 'echo password_hash(getenv("ADMIN_PASSWORD"), PASSWORD_BCRYPT);')
+```
+
+**4. Créer le compte administrateur**
+
+```bash
+docker compose -f compose.yaml --env-file .env.prod.local exec php \
+  php bin/console doctrine:query:sql \
+  "INSERT INTO salarie (nom, prenom, email, password, role, actif, site_id_id)
+   VALUES ('Administrateur', 'Premier', '${ADMIN_EMAIL}', '${ADMIN_HASH}', 'ROLE_ADMIN', 1,
+   (SELECT id FROM site WHERE nom = '${SITE_NAME}' LIMIT 1))"
+```
+
+Vérifications :
+
+- `ADMIN_EMAIL` doit être une adresse unique.
+- `ROLE_ADMIN` crée les droits administrateur.
+- `password_hash()` chiffre le mot de passe saisi dans `ADMIN_PASSWORD`.
+- Cette procédure ne charge aucun autre compte, aucune salle et aucune donnée de démonstration.
+- Après la création, connectez-vous avec `ADMIN_EMAIL` et `ADMIN_PASSWORD`, puis créez les autres utilisateurs depuis l'administration.
+
+Ces commandes insèrent directement des données dans la base. Vérifiez qu'un compte avec la même adresse e-mail n'existe pas déjà.
+
+---
+
 ## Installation sur un serveur avec Docker
 
 ### Prérequis
@@ -408,6 +492,7 @@ Attendez que le service `database` soit marqué comme sain avant de poursuivre.
 ### 5. Installer les dépendances PHP
 
 ```bash
+docker compose -f compose.yaml --env-file .env.prod.local exec php composer require symfony/runtime
 docker compose -f compose.yaml --env-file .env.prod.local exec php composer install --classmap-authoritative --optimize-autoloader
 ```
 
@@ -433,6 +518,8 @@ docker compose -f compose.yaml --env-file .env.prod.local exec \
 Cette commande s'exécute avec les bundles de développement actifs afin d'enregistrer `DoctrineFixturesBundle`. Elle purge les tables gérées par Doctrine avant d'insérer les jeux de données.
 
 ⚠️ Ne lancez pas cette commande sur une base contenant des données à conserver.
+
+La liste complète des comptes disponibles et la procédure permettant de créer un premier administrateur sans fixtures sont décrites dans [la section Comptes et accès](#comptes-et-acces).
 
 Une fois les fixtures chargées, retirez les dépendances de développement :
 
