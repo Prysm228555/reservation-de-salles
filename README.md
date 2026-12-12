@@ -115,7 +115,7 @@ Les salariés peuvent réserver une salle sur l'ensemble des sites, sans restric
 
 ## Modèle de données
 
-La base de données repose sur six entités principales.
+La base de données repose sur huit entités.
 
 | Entité | Description |
 |---|---|
@@ -125,6 +125,8 @@ La base de données repose sur six entités principales.
 | `Equipement` | Référentiel des équipements disponibles |
 | `Reservation` | Réservations effectuées par les salariés |
 | `SalleEquipement` | Association entre les salles et les équipements |
+| `ReservationHistory` | Historique des créations, modifications et suppressions de réservations |
+| `ReservationSettings` | Paramètres globaux des jours autorisés pour les réservations |
 
 ### Relations principales
 
@@ -136,6 +138,8 @@ La base de données repose sur six entités principales.
 - Un équipement peut être associé à plusieurs salles.
 - Une salle peut faire l'objet de plusieurs réservations.
 - Un salarié peut effectuer plusieurs réservations.
+- Une réservation peut être conservée dans plusieurs entrées d'historique lors de ses modifications.
+- Les paramètres de réservation constituent une configuration globale unique.
 
 ### Diagramme conceptuel (MCD)
 
@@ -143,10 +147,11 @@ La base de données repose sur six entités principales.
 erDiagram
     SITE ||--|{ SALLE : possede
     SITE ||--o{ SALARIE : rattache
-    SALLE ||--o{ RESERVATION : concerne
-    SALARIE ||--o{ RESERVATION : effectue
+    SALLE o|--o{ RESERVATION : concerne
+    SALARIE o|--o{ RESERVATION : effectue
     SALLE ||--o{ SALLE_EQUIPEMENT : dispose
     EQUIPEMENT ||--o{ SALLE_EQUIPEMENT : equipe
+    RESERVATION ||--o{ RESERVATION_HISTORY : conserve
 
     SITE {
         int id PK
@@ -189,6 +194,24 @@ erDiagram
         string statut
         int salle_id FK
         int salarie_id FK
+    }
+
+    RESERVATION_HISTORY {
+        int id PK
+        int reservation_id
+        int owner_id FK
+        string owner_name
+        int actor_id FK
+        string actor_name
+        string action
+        json before_data
+        json after_data
+        datetime occurred_at
+    }
+
+    RESERVATION_SETTINGS {
+        smallint id PK
+        json allowed_days
     }
 ```
 
