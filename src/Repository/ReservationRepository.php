@@ -131,6 +131,8 @@ class ReservationRepository extends ServiceEntityRepository
         $qb = $this->createQueryBuilder('reservation')
             ->leftJoin('reservation.salle_id', 'salle')
             ->leftJoin('reservation.salarie_id', 'salarie')
+            ->andWhere('reservation.date_reservation >= :today')
+            ->setParameter('today', new \DateTime('today'), \Doctrine\DBAL\Types\Types::DATE_MUTABLE)
             ->orderBy('reservation.date_reservation', 'DESC')
             ->addOrderBy('reservation.creneau', 'ASC');
 
@@ -150,12 +152,15 @@ class ReservationRepository extends ServiceEntityRepository
                 ->setParameter('status', $status);
         }
         if ($date !== null && $date !== '') {
-            try {
-                $parsedDate = new \DateTimeImmutable($date);
+            $parsedDate = \DateTime::createFromFormat('!Y-m-d', $date);
+            $dateErrors = \DateTime::getLastErrors();
+            if (
+                $parsedDate !== false
+                && ($dateErrors === false || ($dateErrors['warning_count'] === 0 && $dateErrors['error_count'] === 0))
+                && $parsedDate->format('Y-m-d') === $date
+            ) {
                 $qb->andWhere('reservation.date_reservation = :date')
                     ->setParameter('date', $parsedDate, \Doctrine\DBAL\Types\Types::DATE_MUTABLE);
-            } catch (\Exception) {
-                // Ignore malformed date filters.
             }
         }
         if ($roomId !== null) {

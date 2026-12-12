@@ -36,7 +36,8 @@ final class ReservationController extends AbstractController
         $search = trim($request->query->getString('q'));
         $status = $request->query->getString('status') ?: null;
         $date = $request->query->getString('date') ?: null;
-        $roomId = $request->query->getInt('room') ?: null;
+        $roomValue = $request->query->getString('room');
+        $roomId = $roomValue !== '' ? (int) $roomValue : null;
 
         return $this->render('reservation/index.html.twig', [
             'reservations' => $reservationRepository->search(
@@ -121,7 +122,8 @@ final class ReservationController extends AbstractController
         $isAdmin = $this->isGranted('ROLE_ADMIN');
         $site = $user->getSiteId();
         $existingReservation = null;
-        $existingId = $request->query->getInt('reservation');
+        $reservationValue = $request->query->getString('reservation');
+        $existingId = $reservationValue !== '' ? (int) $reservationValue : 0;
         if ($existingId !== 0) {
             $existingReservation = $reservationRepository->find($existingId);
             if ($existingReservation === null) {
@@ -141,8 +143,10 @@ final class ReservationController extends AbstractController
             ]);
         }
 
-        $roomId = $request->query->getInt('room');
-        $employeeId = $request->query->getInt('employee');
+        $roomValue = $request->query->getString('room');
+        $roomId = $roomValue !== '' ? (int) $roomValue : 0;
+        $employeeValue = $request->query->getString('employee');
+        $employeeId = $employeeValue !== '' ? (int) $employeeValue : 0;
         $room = $roomId > 0 ? $salleRepository->find($roomId) : null;
         if (!$isAdmin && ($site === null || $room?->getSiteId()?->getId() !== $site->getId())) {
             return $this->json([

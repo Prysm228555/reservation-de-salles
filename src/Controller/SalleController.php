@@ -36,8 +36,10 @@ final class SalleController extends AbstractController
         $userSite = $user->getSiteId();
         $search = trim($request->query->getString('q'));
         $siteId = $userSite?->getId() ?? 0;
-        $minimumCapacity = $request->query->getInt('capacity') ?: null;
-        $equipmentId = $request->query->getInt('equipment') ?: null;
+        $capacityValue = $request->query->getString('capacity');
+        $minimumCapacity = $capacityValue !== '' ? (int) $capacityValue : null;
+        $equipmentValue = $request->query->getString('equipment');
+        $equipmentId = $equipmentValue !== '' ? (int) $equipmentValue : null;
 
         return $this->render('salle/index.html.twig', [
             'salles' => $salleRepository->search($search, $siteId, $minimumCapacity, $equipmentId),

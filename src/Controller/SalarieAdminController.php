@@ -27,7 +27,8 @@ final class SalarieAdminController extends AbstractController
     ): Response {
         $search = trim($request->query->getString('q'));
         $role = $request->query->getString('role') ?: null;
-        $siteId = $request->query->getInt('site') ?: null;
+        $siteValue = $request->query->getString('site');
+        $siteId = $siteValue !== '' ? (int) $siteValue : null;
         $status = $request->query->getString('status') ?: null;
 
         return $this->render('salarie_admin/index.html.twig', [

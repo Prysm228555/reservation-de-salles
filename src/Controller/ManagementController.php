@@ -47,7 +47,8 @@ final class ManagementController extends AbstractController
         $search = trim($request->query->getString('q'));
         $status = $request->query->getString('status') ?: null;
         $date = $request->query->getString('date') ?: null;
-        $roomId = $request->query->getInt('room') ?: null;
+        $roomValue = $request->query->getString('room');
+        $roomId = $roomValue !== '' ? (int) $roomValue : null;
         $user = $this->currentSalarie();
         $siteId = $this->isGranted('ROLE_ADMIN') ? null : ($user->getSiteId()?->getId() ?? 0);
 
@@ -74,9 +75,12 @@ final class ManagementController extends AbstractController
         EquipementRepository $equipementRepository,
     ): Response {
         $search = trim($request->query->getString('q'));
-        $siteId = $request->query->getInt('site') ?: null;
-        $minimumCapacity = $request->query->getInt('capacity') ?: null;
-        $equipmentId = $request->query->getInt('equipment') ?: null;
+        $siteValue = $request->query->getString('site');
+        $siteId = $siteValue !== '' ? (int) $siteValue : null;
+        $capacityValue = $request->query->getString('capacity');
+        $minimumCapacity = $capacityValue !== '' ? (int) $capacityValue : null;
+        $equipmentValue = $request->query->getString('equipment');
+        $equipmentId = $equipmentValue !== '' ? (int) $equipmentValue : null;
         $user = $this->currentSalarie();
         $isAdmin = $this->isGranted('ROLE_ADMIN');
         $effectiveSiteId = $isAdmin ? $siteId : ($user->getSiteId()?->getId() ?? 0);
